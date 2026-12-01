@@ -8,7 +8,7 @@ Use Node.js 24 and run `npm ci`. Copy `.env.example` to `.env.local` and enter t
 
 ## Vercel
 
-Import this folder as a Vite project. Use `npm ci` for installation, `npm run build` for the build and `dist` for output. Add the following build-time variables to Production and any Preview environments used for enquiries, then redeploy.
+Import this folder as a Vite project. Use `npm ci` for installation, `npm run build` for the build and `dist` for output. The site includes the public EmailJS identifiers below. Set these build-time variables and redeploy if you need to override them for Production or Preview.
 
 | Variable | Value |
 | --- | --- |

@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 (async () => {
   const { createServer } = await import("vite");
   const server = await createServer({
+    envDir: false,
     server: { port: 0, host: "127.0.0.1" },
     plugins: [
       {
@@ -13,7 +14,7 @@ const assert = require("node:assert/strict");
         },
         load(id) {
           if (id === "\0qa-provider")
-            return "export default {async send(service,template,data,options){window.sent.push(data); await new Promise(r=>setTimeout(r,500)); if(window.rejectSend)throw Error();return {status:200}}}";
+            return "export default {async send(service,template,data,options){if (!service || !template || !options.publicKey) throw Error(); window.sent.push(data); await new Promise(r=>setTimeout(r,500)); if(window.rejectSend)throw Error();return {status:200}}}";
         },
       },
     ],

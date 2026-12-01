@@ -17,6 +17,11 @@ const projectFields = [
   "pipe_material",
   "crossing_type",
 ];
+const defaultEmailJs = {
+  service: "service_j9swlbr",
+  template: "template_pheronix",
+  publicKey: "qy3gATGIePGNG9zFq",
+};
 let sending = false;
 let lastAccepted = 0;
 
@@ -28,13 +33,12 @@ export async function sendEnquiry(type, data, isQuote) {
     Date.now() - lastAccepted < 10000
   )
     throw new Error("Submission unavailable");
-  const {
-    VITE_EMAILJS_SERVICE_ID: service,
-    VITE_EMAILJS_TEMPLATE_ID: template,
-    VITE_EMAILJS_PUBLIC_KEY: publicKey,
-  } = import.meta.env;
-  if (!service || !template || !publicKey)
-    throw new Error("Missing email configuration");
+  const service =
+    import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim() || defaultEmailJs.service;
+  const template =
+    import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim() || defaultEmailJs.template;
+  const publicKey =
+    import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim() || defaultEmailJs.publicKey;
   const now = new Date();
   const stamp = now.toISOString();
   const random = crypto.getRandomValues(new Uint32Array(2));
