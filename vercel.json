@@ -1,0 +1,9 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/industries", "destination": "/services", "permanent": true },
+    { "source": "/expertise", "destination": "/services", "permanent": true },
+    { "source": "/services/electrical-infrastructure", "destination": "/services", "permanent": true }
+  ]
+}

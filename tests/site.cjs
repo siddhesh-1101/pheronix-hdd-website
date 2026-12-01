@@ -1,0 +1,137 @@
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
+const { createServer } = require("node:http");
+const fs = require("node:fs"),
+  path = require("node:path"),
+  assert = require("node:assert/strict");
+const server = createServer((req, res) => {
+  const route = new URL(req.url, "http://localhost").pathname;
+  let file = path.join("dist", route === "/" ? "index.html" : route);
+  if (!path.extname(file)) file += ".html";
+  if (!fs.existsSync(file)) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.setHeader(
+    "Content-Type",
+    {
+      ".js": "application/javascript",
+      ".css": "text/css",
+      ".html": "text/html",
+      ".webp": "image/webp",
+    }[path.extname(file)] || "application/octet-stream",
+  );
+  res.end(fs.readFileSync(file));
+});
+(async () => {
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = "http://127.0.0.1:" + server.address().port;
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_EXECUTABLE,
+    headless: true,
+  });
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const routes = [
+      "/",
+      "/about",
+      "/services",
+      "/services/horizontal-directional-drilling",
+      "/equipment",
+      "/projects",
+      "/contact",
+      "/quote",
+      "/privacy",
+    ];
+    for (const route of routes) {
+      await page.goto(base + route);
+      await page.locator("h1").waitFor();
+      for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 850 });
+        assert(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          route + " overflow " + width,
+        );
+      }
+      for (const href of await page
+        .locator("a")
+        .evaluateAll((els) =>
+          els
+            .map((e) => e.getAttribute("href"))
+            .filter((x) => x.startsWith("/")),
+        )) {
+        assert(routes.includes(href.split("?")[0]), href);
+      }
+      assert(await page.locator('meta[property="og:title"]').count());
+    }
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(base);
+    const diagram = page.getByRole("region", { name: "How horizontal directional drilling works" });
+    assert.equal(await diagram.getByRole("button", { name: "1. Pilot bore" }).getAttribute("aria-pressed"), "true");
+    const reaming = diagram.getByRole("button", { name: "2. Reaming" });
+    await reaming.focus();
+    await page.keyboard.press("Enter");
+    await diagram.getByRole("img", { name: "Reamer moving back toward the rig" }).waitFor();
+    await diagram.getByRole("button", { name: "3. Pipe pullback" }).click();
+    await diagram.getByRole("img", { name: "Pipe following the reamer toward the rig" }).waitFor();
+    await diagram.getByText(/drawing the pipe into the widened bore/).waitFor();
+    await page.getByRole("button", { name: "Navigation menu" }).click();
+    await page.getByRole("button", { name: "Service pages" }).click();
+    await page.locator(".dropdown a").first().click();
+    await page
+      .locator("main")
+      .getByText("Get a Quote", { exact: true })
+      .click();
+    assert(await page.locator("[name=pipe_material]").isVisible());
+    assert.equal(await page.locator("select[name=service]").count(), 0);
+    await page.goto(base + "/services");
+    assert.equal(await page.locator(".service-card-image").count(), 1);
+    await page.getByRole("heading", { name: "Horizontal Directional Drilling" }).waitFor();
+    await page.goto(base + "/equipment");
+    await page.locator(".picker button").last().click();
+    await page.locator(".photo").click();
+    assert(await page.locator("dialog").isVisible());
+    await page.keyboard.press("Escape");
+    assert(!(await page.locator("dialog").isVisible()));
+    await page.goto(base + "/contact");
+    const office = page.locator("main address");
+    await office.getByText("432-Complex, Akole 422601, Maharashtra, India").waitFor();
+    assert.equal(await office.locator("a[href^=tel]").count(), 2);
+    assert.equal(await office.locator("a[href^=mailto]").count(), 1);
+    const maps = new URL(await office.getByText("Get directions on Google Maps").getAttribute("href"));
+    assert.equal(maps.searchParams.get("destination"), "432-Complex, Akole 422601, Maharashtra, India");
+    await page.getByText("Send enquiry", { exact: true }).click();
+    assert(await page.locator("input:invalid").count());
+    await page.locator("[name=full_name]").fill("QA");
+    await page.locator("[name=email]").fill("invalid");
+    assert(
+      !(await page
+        .locator("[name=email]")
+        .evaluate((el) => el.checkValidity())),
+    );
+    await page.locator("[name=email]").fill("qa@example.invalid");
+    await page.locator("[name=phone]").fill("1234567890");
+    await page.locator("textarea").fill("Browser validation test");
+    await page.locator("[type=checkbox]").check();
+    await page.getByText("Send enquiry", { exact: true }).click();
+    await page.getByRole("alert").waitFor();
+    assert.equal(
+      await page.locator("textarea").inputValue(),
+      "Browser validation test",
+    );
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS: nine routes at eight widths, links, metadata, mobile dropdown, HDD-only services and quote fields, image viewer, validation and failed send.",
+    );
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  server.close();
+  process.exitCode = 1;
+});
