@@ -843,11 +843,11 @@ a[href^="mailto"] {
   user-select: none;
 }
 
-.why-choose {
+.logo-watermark {
   position: relative;
   isolation: isolate;
 }
-.why-choose::before {
+.logo-watermark::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -858,7 +858,7 @@ a[href^="mailto"] {
   pointer-events: none;
 }
 @media (max-width: 600px) {
-  .why-choose::before {
+  .logo-watermark::before {
     background-position: right 4vw center;
     opacity: 0.07;
   }

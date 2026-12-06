@@ -379,10 +379,15 @@ function FieldPhotoGallery() {
 
 function HomeApplications() {
   return (
-    <section className="split applications">
+    <section className="split applications logo-watermark">
       <FieldPhotoGallery />
       <div>
         <h2>Where directional drilling fits</h2>
+        <p>
+          We plan the drill path around existing utilities and available site
+          access. Our crew guides the pilot bore, enlarges it, and pulls the
+          pipe or duct through the crossing.
+        </p>
         <dl className="application-list">
           <div>
             <dt>Highway and road crossings</dt>
@@ -480,13 +485,21 @@ function Home() {
           <Button href="/about">Learn More</Button>
         </div>
       </section>
-      <section>
+      <section className="logo-watermark">
         <h2>Project references</h2>
-        <p>Ask for references relevant to your utility route, road crossing or pipeline installation.</p>
+        <p>
+          Our HDD work includes road and railway crossings, gas and water
+          pipeline installations, and underground ducts for utility routes.
+        </p>
+        <p>
+          Tell us what you need to cross and what you plan to install.
+          We can point you to relevant work and discuss how the crossing
+          was planned and carried out.
+        </p>
         <Button href="/projects">Explore Project References</Button>
       </section>
       <Equipment />
-      <section className="tinted why-choose">
+      <section className="tinted logo-watermark">
         <h2>Why choose Pheronix</h2>
         <ul className="strengths">
           {[
