@@ -25,7 +25,7 @@ const pages = {
   ],
   "/projects": [
     "Project References",
-    "Request project references relevant to your road crossing, pipeline or underground duct installation.",
+    "Explore local HDD work by Pheronix across railway and road crossings, pipelines and underground utility routes.",
   ],
   "/contact": [
     "Contact Us",
@@ -59,7 +59,7 @@ function metadata(html, path) {
       postalCode: office.postalCode,
       addressCountry: "IN",
     },
-    logo: origin + "/images/branding/pheonix-logo.webp",
+    logo: origin + "/images/branding/pheronix-logo.svg",
   };
   const graph = [organization];
   if (path !== "/")
@@ -86,7 +86,7 @@ function metadata(html, path) {
       url +
       '"><meta property="og:image" content="' +
       origin +
-      '/images/field/drilling-rig.webp"><script type="application/ld+json">' +
+      '/images/fleet/roadside-drilling-crew.webp"><script type="application/ld+json">' +
       JSON.stringify({ "@context": "https://schema.org", "@graph": graph }) +
       "</script>",
   );

@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Menu, X, ChevronDown, Drill } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Enquiry from "./Enquiry";
 import { companyName, businessEmail as recipient, officeAddress, officeDirections, phones, hddName, hddPath } from "./company";
 import HddDiagram from "./HddDiagram";
 import "./styles.css";
 
-const logo = "/images/branding/pheonix-logo.webp";
-const field = "/images/field/";
+const logo = "/images/branding/pheronix-logo.svg";
+const logoMark = "/images/branding/pheronix-mark.svg";
+const fleet = "/images/fleet/";
 const profile = Object.values(
   import.meta.glob("./assets/Pheronix-Infrastructure.pdf", {
     eager: true,
@@ -51,7 +52,7 @@ function Button({ href, children, secondary = false }) {
 function Brand() {
   return (
     <a className="brand" href="/">
-      <img src={logo} width="46" height="46" alt="" />
+      <img src={logoMark} width="58" height="58" alt="" />
       <span>
         Pheronix<small>Infrastructure</small>
       </span>
@@ -59,33 +60,25 @@ function Brand() {
   );
 }
 function Header() {
-  const [open, setOpen] = useState(false),
-    [drop, setDrop] = useState(false);
-  const menu = useRef(null),
-    toggle = useRef(null),
-    dropdown = useRef(null);
+  const [open, setOpen] = useState(false);
+  const menu = useRef(null);
+  const toggle = useRef(null);
+
   useEffect(() => {
-    function close(e) {
-      if (!menu.current?.contains(e.target)) {
-        setOpen(false);
-        setDrop(false);
-      }
+    function closeOutside(event) {
+      if (!menu.current?.contains(event.target)) setOpen(false);
     }
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
+
   return (
     <header
       ref={menu}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          if (drop) {
-            setDrop(false);
-            dropdown.current.focus();
-          } else if (open) {
-            setOpen(false);
-            toggle.current.focus();
-          }
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          toggle.current.focus();
         }
       }}
     >
@@ -96,43 +89,33 @@ function Header() {
         aria-label="Navigation menu"
         aria-expanded={open}
         aria-controls="navigation"
-        onClick={() => {
-          setOpen(!open);
-          setDrop(false);
-        }}
+        onClick={() => setOpen(!open)}
       >
         {open ? <X /> : <Menu />}
       </button>
       <nav id="navigation" className={open ? "open" : ""}>
         {links.map(([url, title]) => (
-          <div key={url} className="nav-item">
-            <a aria-current={path === url ? "page" : undefined} href={url}>
-              {title}
-            </a>
-            {url === "/services" && (
-              <>
-                <button
-                  ref={dropdown}
-                  aria-label="Service pages"
-                  aria-expanded={drop}
-                  onClick={() => setDrop(!drop)}
-                >
-                  <ChevronDown size={16} />
-                </button>
-                {drop && (
-                  <div className="dropdown">
-                    <a href={hddPath}>{hddName}</a>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+          <a key={url} aria-current={path === url ? "page" : undefined} href={url}>
+            {title}
+          </a>
         ))}
         <Button href="/quote">Get a Quote</Button>
       </nav>
     </header>
   );
 }
+
+function HddRigIcon() {
+  return (
+    <svg width="36" height="28" viewBox="0 0 36 28" fill="none" stroke="currentColor"
+      strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="19" width="24" height="6" rx="3" />
+      <path d="M7 22h2m4 0h3m4 0h3M5 19v-6h5l2-7h7v13M12 12h7" />
+      <path d="m19 8 13 8-2 3-11-7m12 6 3 2m-5-1v6m-2 0h4" />
+    </svg>
+  );
+}
+
 function HddServiceCard({ illustrated = false }) {
   const Heading = illustrated ? "h2" : "h3";
   return (
@@ -141,15 +124,15 @@ function HddServiceCard({ illustrated = false }) {
         <figure className="hdd-service-photo">
           <img
             className="service-card-image"
-            src={illustrated ? field + "drilling-rig.webp" : "/images/machinery/s280-rig.webp"}
-            alt={illustrated ? "HDD rig set up beside an open drilling entry pit" : "Steton S280 horizontal directional drilling rig"}
-            width={illustrated ? 500 : 400}
-            height={illustrated ? 333 : 266}
+            src={fleet + (illustrated ? "roadside-drilling-crew.webp" : "steton-cab-rig.webp")}
+            alt={illustrated ? "Pheronix crew beside a directional drilling rig at a roadside work site" : "Tracked Steton directional drilling rig secured to a transport bed"}
+            width={1170}
+            height={illustrated ? 698 : 1009}
             loading="lazy"
           />
         </figure>
         <div className="service-card-copy">
-          <Drill aria-hidden="true" />
+          <HddRigIcon />
           <Heading>{hddName}</Heading>
           <p>{hddDescription}</p>
           <a href={hddPath}>Explore HDD services</a>
@@ -159,90 +142,152 @@ function HddServiceCard({ illustrated = false }) {
   );
 }
 
+const fleetPhotos = [
+    ["xcmg-xz320e-front.webp", "XCMG XZ320E · front view"],
+    ["steton-s200-team.webp", "Steton S200 · with the crew"],
+    ["xcmg-xz320e-carriage.webp", "XCMG XZ320E · drill carriage"],
+    ["steton-cab-rig.webp", "All Latest Machinery imported internationally", "Steton HDD rig secured to a transport bed between shipping containers"],
+    ["roadside-drilling-crew.webp", "Crew at a roadside drilling setup"],
+    ["pilot-drill-head.webp", "Pilot drill head at the entry point"],
+    ["roadside-rig.webp", "HDD rig at a roadside work site"],
+    ["steton-s200-carriage.webp", "Steton S200 · carriage detail"],
+    ["tracked-rig-mobilisation.webp", "Tracked HDD rig during mobilisation"],
+    ["xcmg-xz320e-side.webp", "XCMG XZ320E · side panel"],
+    ["rig-operator-platform.webp", "HDD rig · operator platform"],
+].map(([file, caption, alt = caption]) => [fleet + file, caption, alt]);
+
+const referencePhotos = [
+  ["machinery/xcmg-tracked-rig.webp", "Tracked XCMG rig"],
+  ["field/xz200-rig.webp", "XCMG XZ200 rig"],
+  ["machinery/s280-rig.webp", "Steton S280 HDD rig"],
+  ["machinery/steton-s600a.webp", "Steton S600A HDD rig"],
+  ["machinery/steton-s800.webp", "Steton S800 HDD rig"],
+  ["machinery/large-drilling-rig.webp", "HDD rig with raised drill frame"],
+  ["machinery/compact-drilling-rig.webp", "Compact tracked HDD rig"],
+  ["machinery/ditch-witch-rig.webp", "Ditch Witch drilling rig"],
+  ["field/drilling-rig.webp", "Directional drilling rig at an entry pit"],
+  ["field/entry-pit.webp", "Drill rod and entry pit"],
+  ["field/reaming.webp", "Reamer and pullback connection"],
+  ["field/hole-opener.webp", "Roller-cone hole opener"],
+  ["machinery/drilling-fluid-returns.webp", "Drilling fluid at the bore opening"],
+].map(([file, caption]) => ["/images/" + file, caption, caption]);
+
 function Equipment({ full = false }) {
-  const [selected, choose] = useState(0),
-    dialog = useRef(null);
-  const images = [
-    ["/images/machinery/xcmg-tracked-rig.webp", "XCMG tracked HDD rig"],
-    ["/images/machinery/s280-rig.webp", "Steton S280 HDD rig"],
-    [field + "drilling-rig.webp", "Directional drilling rig"],
-    [field + "xz200-rig.webp", "XCMG XZ200 rig"],
-    [field + "reaming.webp", "Reamer on site"],
-    [field + "entry-pit.webp", "Drilling entry pit"],
-    ...(full
-      ? [
-          ["/images/machinery/compact-drilling-rig.webp", "Compact tracked rig"],
-          ["/images/machinery/large-drilling-rig.webp", "Rig with raised drill frame"],
-        ]
-      : []),
-  ];
+  const [selected, choose] = useState(0);
+  const dialog = useRef(null);
+  const images = full ? [...fleetPhotos, ...referencePhotos] : fleetPhotos.slice(0, 4);
+  const [activeSrc, activeCaption, activeAlt] = images[selected];
+
+  function selectPhoto(index) {
+    choose(index);
+    if (full) dialog.current.showModal();
+  }
+
+  function thumbnails(photos, offset = 0) {
+    return (
+      <div className="picker">
+        {photos.map(([src, caption], i) => (
+          <button
+            key={src}
+            type="button"
+            aria-label={caption}
+            aria-pressed={full ? undefined : selected === i}
+            aria-haspopup={full ? "dialog" : undefined}
+            onClick={() => selectPhoto(offset + i)}
+          >
+            <img src={src} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <section>
-      <div className="split">
+    <section className={full ? "equipment-gallery" : undefined}>
+      <div className={full ? "equipment-gallery-intro" : "split"}>
         <div>
-          <small>Equipment</small>
           <h2>Machinery in the field</h2>
           <p>
-            See examples of tracked rigs, bore-widening tools and field setups used in directional drilling.
+            Browse our XCMG and Steton rigs, drill components and roadside
+            setups. Select any photo to see it up close.
           </p>
-          {full && <p className="image-note">Reference images illustrate equipment types. Ask our team about equipment available for your project.</p>}
-          <Button
-            href={full ? "/contact?type=Equipment%20Enquiry" : "/equipment"}
-          >
+          <Button href={full ? "/contact?type=Equipment%20Enquiry" : "/equipment"}>
             {full ? "Enquire about equipment" : "Explore Our Equipment"}
           </Button>
         </div>
-        <div>
-          <button
-            className="photo"
-            onClick={() => dialog.current.showModal()}
-            aria-label={"Enlarge " + images[selected][1]}
-          >
-            <img
-              src={images[selected][0]}
-              alt={images[selected][1]}
-              loading="lazy"
-            />
-          </button>
-          <div className="picker">
-            {images.map(([src, name], i) => (
-              <button
-                key={name}
-                aria-pressed={selected === i}
-                onClick={() => choose(i)}
-              >
-                <img src={src} alt="" loading="lazy" />
-                {name}
-              </button>
-            ))}
+        {!full && (
+          <div>
+            <button className="photo" type="button" onClick={() => dialog.current.showModal()}
+              aria-label={"Enlarge " + activeCaption}>
+              <img src={activeSrc} alt={activeAlt} loading="lazy" />
+            </button>
+            {thumbnails(images)}
           </div>
-        </div>
+        )}
       </div>
+      {full && (
+        <>
+          {thumbnails(fleetPhotos)}
+          <h2>Equipment and tooling references</h2>
+          {thumbnails(referencePhotos, fleetPhotos.length)}
+        </>
+      )}
       <dialog ref={dialog} aria-label="Equipment image gallery">
-        <button autoFocus onClick={() => dialog.current.close()}>
-          Close image
-        </button>
-        <img src={images[selected][0]} alt={images[selected][1]} loading="lazy" />
-        <p aria-live="polite">{images[selected][1]}</p>
-        <button onClick={() => choose((selected + images.length - 1) % images.length)}>Previous image</button>
-        <button onClick={() => choose((selected + 1) % images.length)}>Next image</button>
+        <button type="button" autoFocus onClick={() => dialog.current.close()}>Close image</button>
+        <img src={activeSrc} alt={activeAlt} loading="lazy" />
+        <p aria-live="polite">{activeCaption}</p>
+        <button type="button" onClick={() => choose((selected + images.length - 1) % images.length)}>Previous image</button>
+        <button type="button" onClick={() => choose((selected + 1) % images.length)}>Next image</button>
       </dialog>
     </section>
   );
 }
+
+const projectClients = [
+  ["torrent-power", "Torrent Power", 640, 197],
+  ["mngl", "Maharashtra Natural Gas Limited (MNGL)", 307, 76],
+  ["mahatransco", "MAHATRANSCO", 390, 147],
+  ["mahavitaran", "Mahavitaran", 384, 167],
+  ["onix", "Onix Renewable Limited", 379, 379],
+];
+
 function Projects() {
   return (
     <>
-      <p>
-        Contact our team for project references relevant to your crossing,
-        utility route or pipeline installation.
-      </p>
-      <Button href="/contact?type=General%20Business%20Enquiry">
-        Request project references
-      </Button>
+      <div className="project-experience">
+        <h2>HDD project experience</h2>
+        <p>
+          We work with local companies on horizontal directional drilling projects,
+          including railway and road crossings, pipeline installations, and
+          underground utility routes. We plan each bore
+          around the site conditions, available access, and the pipe or duct
+          being installed.
+        </p>
+      </div>
+      <div className="project-organizations" aria-labelledby="project-clients-title">
+        <h2 id="project-clients-title">Our clients</h2>
+        <ul className="project-logo-grid">
+          {projectClients.map(([file, name, width, height]) => (
+            <li key={file}>
+              <img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height} />
+            </li>
+          ))}
+        </ul>
+        <p className="project-client-note">and many more</p>
+      </div>
+      <div className="project-reference-request">
+        <p>
+          Contact our team for project references relevant to your crossing,
+          utility route or pipeline installation.
+        </p>
+        <Button href="/contact?type=General%20Business%20Enquiry">
+          Request project references
+        </Button>
+      </div>
     </>
   );
 }
+
 function OfficeContact() {
   return (
     <address className="office-contact">
@@ -279,15 +324,14 @@ function CTA() {
   );
 }
 const fieldSlides = [
-  { file: "gallery-boring-machine.webp", alt: "Directional boring machine at a work site", caption: "Directional boring machine" },
-  { file: "gallery-roadside-hdd.webp", alt: "Goodeng directional drilling rig beside MacArthur Highway", caption: "Roadside HDD setup" },
-  { file: "gallery-horizontal-rig.webp", alt: "Horizontal drilling machine", caption: "Horizontal drilling rig" },
-  { file: "gallery-hdd-detail.webp", alt: "Goodeng tracked horizontal directional drilling machine", caption: "A closer look at an HDD rig" },
+  { file: "roadside-drilling-crew.webp", alt: "Pheronix crew working beside a tracked rig and roadside entry point", caption: "Crew at a roadside drilling setup" },
+  { file: "roadside-rig.webp", alt: "Tracked rig positioned beside traffic cones on a wet roadside", caption: "Rig positioned along a roadside" },
+  { file: "pilot-drill-head.webp", alt: "Pilot drill head and drill rod extending from a rig to the ground", caption: "Pilot drill head at the entry point" },
+  { file: "tracked-rig-mobilisation.webp", alt: "Tracked HDD machine on a transport bed beside an earth ramp", caption: "Tracked rig during mobilisation" },
 ];
 
 function FieldPhotoGallery() {
   const track = useRef(null);
-  const [active, setActive] = useState(0);
 
   function scrollToSlide(index) {
     const element = track.current;
@@ -299,12 +343,21 @@ function FieldPhotoGallery() {
   }
 
   return (
-    <div className="field-gallery" role="group" aria-label="Directional drilling photo gallery">
-      <div className="field-gallery-track" ref={track}
-        onScroll={(event) => {
-          const element = event.currentTarget;
-          setActive(Math.round(element.scrollLeft / element.clientWidth));
-        }}>
+    <div className="field-gallery">
+      <div
+        className="field-gallery-track"
+        ref={track}
+        role="group"
+        aria-label="Directional drilling photos. Use the left and right arrow keys to browse."
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const { scrollLeft, clientWidth } = event.currentTarget;
+          const current = Math.round(scrollLeft / clientWidth);
+          scrollToSlide(current + (event.key === "ArrowRight" ? 1 : -1));
+        }}
+      >
         {fieldSlides.map(({ file, alt, caption }, index) => (
           <figure key={file}>
             <button
@@ -314,16 +367,11 @@ function FieldPhotoGallery() {
               tabIndex={-1}
               aria-label={"Advance gallery from " + alt}
             >
-              <img src={field + file} alt={alt} loading="lazy" draggable="false" />
+              <img src={fleet + file} alt={alt} loading="lazy" draggable="false" />
             </button>
             <figcaption>{caption}</figcaption>
           </figure>
         ))}
-      </div>
-      <div className="field-gallery-controls">
-        <button type="button" onClick={() => scrollToSlide(active - 1)} aria-label="Previous field photo">Previous</button>
-        <span aria-live="polite">{active + 1} / {fieldSlides.length}</span>
-        <button type="button" onClick={() => scrollToSlide(active + 1)} aria-label="Next field photo">Next</button>
       </div>
     </div>
   );
@@ -395,11 +443,11 @@ function Home() {
           </Button>
         </div>
         <img
-          src={field + "drilling-rig.webp"}
-          width="500"
-          height="333"
+          src={fleet + "roadside-drilling-crew.webp"}
+          width="1170"
+          height="698"
           fetchPriority="high"
-          alt="Directional drilling rig positioned at a work site"
+          alt="Pheronix crew operating a directional drilling rig beside a road"
         />
       </section>
       <section className="home-drilling">
@@ -409,7 +457,7 @@ function Home() {
             <h2>Our drilling services</h2>
           </div>
           <div className="drilling-signature">
-            <img src={logo} width="72" height="72" alt={companyName} />
+            <img src={logo} width="108" height="76" alt={companyName} />
             <p>“Engineering the Future Below Ground”</p>
           </div>
         </div>
@@ -419,11 +467,11 @@ function Home() {
       <HddDiagram />
       <section className="split tinted">
         <img
-          src={field + "reaming.webp"}
+          src={fleet + "steton-s200-team.webp"}
           loading="lazy"
-          width="500"
-          height="333"
-          alt="Field worker handling drilling tooling"
+          width="1169"
+          height="854"
+          alt="Team members standing beside a Steton S200 directional drilling rig"
         />
         <div>
           <small>About Pheronix</small>
@@ -438,7 +486,7 @@ function Home() {
         <Button href="/projects">Explore Project References</Button>
       </section>
       <Equipment />
-      <section className="tinted">
+      <section className="tinted why-choose">
         <h2>Why choose Pheronix</h2>
         <ul className="strengths">
           {[
@@ -456,7 +504,82 @@ function Home() {
     </>
   );
 }
+const hddStages = [
+  {
+    title: "Review the crossing",
+    description: "Confirm what needs to be installed and where it needs to go. Review drawings and utility records, verify existing utility locations, and assess ground conditions and access on both sides of the crossing.",
+  },
+  {
+    title: "Plan the bore and site setup",
+    description: "Agree the entry and exit points, alignment, depth, and clearances. Check the route against the pipe's bend limits and allow space for the rig and pipe laydown. Confirm permits, site controls, and the plan for managing drilling fluid before work begins.",
+  },
+  {
+    title: "Drill and track the pilot bore",
+    description: "Set up the rig at the entry point and steer the drill head along the planned route. Track its position and depth during drilling to check the bore against the agreed alignment.",
+  },
+  {
+    title: "Enlarge the bore",
+    description: "Pass a reamer through the pilot bore to open it to the size required for the pipe or duct. Monitor drilling fluid returns as the bore is enlarged.",
+  },
+  {
+    title: "Pull in the pipe or duct",
+    description: "Prepare the pipe or duct on the exit side, connect it to the pullback assembly, and draw it through the bore. Monitor the pulling load against the allowable limit for the product.",
+  },
+  {
+    title: "Check and hand over",
+    description: "Verify the installed route, complete the inspections and tests specified for the job, and record the as-built alignment. Clear the work area and reinstate disturbed surfaces as agreed.",
+  },
+];
+
+function HddWorkflow() {
+  return (
+    <div className="hdd-workflow" aria-labelledby="hdd-workflow-title">
+      <h2 id="hdd-workflow-title">How an HDD crossing is planned and executed</h2>
+      <ol className="hdd-workflow-steps">
+        {hddStages.map(({ title, description }) => (
+          <li key={title}>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function Page() {
+  const aboutPage = useRef(null);
+
+  useEffect(() => {
+    const section = aboutPage.current;
+    if (!section) return;
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    function paint() {
+      frame = 0;
+      const distance = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0;
+      const shade = motion.matches ? 255 : Math.round(255 * (1 - progress));
+      section.style.setProperty("--about-background", `rgb(${shade} ${shade} ${shade})`);
+      // Black and white both meet 4.5:1 contrast near this transition.
+      section.style.setProperty("--about-foreground", shade >= 118 ? "#000" : "#fff");
+    }
+    function schedulePaint() {
+      if (!frame) frame = window.requestAnimationFrame(paint);
+    }
+
+    paint();
+    window.addEventListener("scroll", schedulePaint, { passive: true });
+    window.addEventListener("resize", schedulePaint);
+    motion.addEventListener("change", schedulePaint);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedulePaint);
+      window.removeEventListener("resize", schedulePaint);
+      motion.removeEventListener("change", schedulePaint);
+    };
+  }, []);
   if (path === "/") return <Home />;
   if (path === "/services") {
     return (
@@ -472,7 +595,10 @@ function Page() {
 
   return (
     <>
-      <section className="page">
+      <section
+        className={path === "/about" ? "page about-page" : path === "/equipment" ? "page equipment-page" : "page"}
+        ref={path === "/about" ? aboutPage : undefined}
+      >
         <a href="/">Home</a> / {routes[path] || "Page unavailable"}
         <h1>{routes[path] || "Page unavailable"}</h1>
         {path === hddPath && (
@@ -480,9 +606,9 @@ function Page() {
             <div className="split">
               <div>
                 <p>{hddDescription}</p>
-                <h2>Planning the work</h2>
+                <h2>What we need to assess a crossing</h2>
                 <p>
-                  Review the proposed route, crossing conditions and pipe requirements before pilot drilling, reaming and pullback.
+                  Share the site location, crossing type, approximate length, and pipe or duct details. Route drawings and known constraints help us assess feasibility and plan the work.
                 </p>
                 <Button
                   href="/quote"
@@ -491,10 +617,11 @@ function Page() {
                 </Button>
               </div>
               <figure className="service-photo">
-                  <img src={field + "xz200-rig.webp"} width="640" height="639" alt="Yellow XZ200 tracked directional drilling rig" />
+                  <img src={fleet + "xcmg-xz320e-front.webp"} width="1170" height="1110" alt="Front view of a yellow XCMG XZ320E tracked directional drilling rig" />
                   <figcaption>The tracked rig drives the drill rods and pulls back the reamer and pipe.</figcaption>
                 </figure>
             </div>
+            <HddWorkflow />
             <p>
               <a href="/projects">Request project references</a>
               {" "}· <a href="/equipment">Explore drilling equipment</a>
@@ -514,8 +641,9 @@ function Page() {
             </p>
             <h2>Leadership</h2>
             <dl className="application-list company-leadership">
-              <div><dt>Parikshit Bhor</dt><dd>Authorized signatory and operations</dd></div>
-              <div><dt>Siddhesh Bhor</dt><dd>Project engineering and field execution</dd></div>
+              <div><dt>Balasaheb Bhor</dt><dd>Founder and Managing Partner</dd></div>
+              <div><dt>Parikshit Bhor</dt><dd>Co-founder and Managing Partner</dd></div>
+              <div><dt>Siddhesh Bhor</dt><dd>Managing Partner</dd></div>
             </dl>
             <h2>Office in Akole</h2>
             <OfficeContact />

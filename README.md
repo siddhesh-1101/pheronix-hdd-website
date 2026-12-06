@@ -31,7 +31,7 @@ Run `npm run build` first. With Playwright and Chromium available in your QA env
 ## Content awaiting company approval
 
 - Supply the company profile at `src/assets/Pheronix-Infrastructure.pdf` and rebuild to activate the About page download.
-- The site uses the owner-supplied 2012 operational-experience date. The previous live About page listed 2018. Confirm the distinction and verify incorporation and GST records. The previous site uses both Balsaheb and Balasaheb for one leader, so confirm the spelling and role before adding that entry.
+- The site uses the owner-supplied 2012 operational-experience date. The previous live About page listed 2018. Confirm the distinction and verify incorporation and GST records.
 - Supply Pheronix-specific case studies, authorized client/contractor roles, project dates, scope, status and image permissions before adding portfolio cards and category filters.
 - Confirm client logo permissions, business affiliations and legal group relationships. The RJ Square profile describes a separate partnership.
 - Confirm manufacturer, model, capacities, ownership and availability for equipment listings. Field images illustrate operations. Confirm publication rights for all supplied imagery.

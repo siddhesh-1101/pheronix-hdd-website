@@ -105,7 +105,19 @@ header {
   color: inherit;
 }
 .brand img {
+  display: block;
+  flex: none;
   object-fit: contain;
+}
+footer .brand img {
+  filter: brightness(1.75) saturate(0.8);
+}
+header .brand {
+  color: #5919d2;
+}
+header .brand img {
+  width: 38px;
+  height: 38px;
 }
 .brand span {
   font-size: 1.2rem;
@@ -119,42 +131,26 @@ header {
 .menu {
   display: none;
 }
-nav,
-.nav-item {
+#navigation {
   display: flex;
   align-items: center;
+  gap: clamp(0.65rem, 1.85vw, 1.55rem);
 }
-nav {
-  gap: clamp(0.5rem, 1.6vw, 1.5rem);
-}
-nav a {
+#navigation a {
   color: inherit;
   text-decoration: none;
   padding-block: 0.65rem;
 }
-nav a[aria-current] {
+#navigation a[aria-current] {
   text-decoration: underline;
   text-decoration-color: #985f14;
 }
-nav button,
 .menu {
   background: white;
   border: 0;
   padding: 0.65rem;
   color: inherit;
 }
-.nav-item {
-  position: relative;
-}
-.dropdown {
-  position: absolute;
-  top: 100%;
-  background: white;
-  width: 16rem;
-  padding: 0.7rem;
-  border: 1px solid #d9dce0;
-}
-.dropdown a,
 footer a {
   display: block;
 }
@@ -242,30 +238,34 @@ section > small {
   width: 100%;
 }
 .photo img {
-  height: clamp(210px, 28vw, 360px);
-  object-fit: contain;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 57%;
   background: #e9edf0;
 }
 .picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.45rem;
 }
-.picker button,
 dialog button {
   background: white;
   border: 1px solid #9aa5af;
   padding: 0.55rem;
 }
 .picker [aria-pressed="true"] {
-  background: #172533;
-  color: white;
+  border-color: #5919d2;
+  box-shadow: 0 0 0 2px #5919d2;
 }
 .strengths {
   padding-left: 1.25rem;
 }
 .applications {
-  background: #edf0f2;
+  background: #f3edf9;
+}
+.applications .application-list > div {
+  border-color: #d9cde5;
 }
 .application-list {
   margin: 1.5rem 0;
@@ -405,7 +405,7 @@ a[href^="mailto"] {
   .menu {
     display: block;
   }
-  nav {
+  #navigation {
     display: none;
     position: absolute;
     inset: 100% 0 auto;
@@ -415,15 +415,14 @@ a[href^="mailto"] {
     overflow: auto;
     border-bottom: 1px solid #ccd3d7;
   }
-  nav.open {
-    display: block;
+  #navigation.open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
   }
-  .nav-item {
-    flex-wrap: wrap;
-  }
-  .dropdown {
-    position: static;
-    width: 100%;
+  #navigation .button {
+    align-self: flex-start;
   }
   footer {
     grid-template-columns: 1fr 1fr;
@@ -440,8 +439,12 @@ a[href^="mailto"] {
     aspect-ratio: 1.7;
   }
   .brand img {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
+  }
+  header .brand img {
+    width: 36px;
+    height: 36px;
   }
   .page {
     padding-top: 2rem;
@@ -532,20 +535,23 @@ a[href^="mailto"] {
 }
 .hero-photo > img {
   position: absolute;
-  z-index: -2;
+  z-index: -1;
   inset: 0 0 0 auto;
   width: 62%;
   height: 100%;
   object-fit: cover;
   object-position: center;
   border-radius: 0;
-}
-.hero-photo::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, #101820 34%, #101820ed 49%, #101820b0 63%, #10182040 77%, transparent 93%);
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgb(0 0 0 / 4%) 10%,
+    rgb(0 0 0 / 15%) 25%,
+    rgb(0 0 0 / 38%) 44%,
+    rgb(0 0 0 / 66%) 63%,
+    rgb(0 0 0 / 91%) 83%,
+    black 100%
+  );
 }
 .hdd-stage-detail {
   display: grid;
@@ -569,9 +575,11 @@ a[href^="mailto"] {
 .hdd-stage-detail img {
   aspect-ratio: 16 / 9;
 }
-.service-photo img {
+.service-photo img,
+.split.tinted > img {
   height: auto;
-  max-height: 26rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
   object-position: center 58%;
 }
 .hdd-stage-detail figcaption,
@@ -582,30 +590,32 @@ a[href^="mailto"] {
   font-size: 0.9rem;
 }
 .picker button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  text-align: left;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #9aa5af;
+  border-radius: 4px;
+  background: #e9edf0;
 }
 .picker img {
-  width: 2.6rem;
-  height: 1.9rem;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 3px;
+  object-position: center 57%;
 }
 @media (max-width: 720px) {
   .hero-photo, .hdd-stage-detail {
     min-height: 0;
     grid-template-columns: 1fr;
   }
-  .hero-photo::before {
-    display: none;
-  }
   .hero-photo > img {
     position: static;
     width: 100%;
     height: auto;
     border-radius: 5px;
+    mask-image: linear-gradient(to bottom, transparent, black 18%);
   }
 }
 
@@ -640,7 +650,7 @@ a[href^="mailto"] {
   position: absolute;
   z-index: -1;
   inset: 0 0 0 27%;
-  background: url("/images/field/xz200-rig.webp") center 57% / cover no-repeat;
+  background: url("/images/fleet/xcmg-xz320e-carriage.webp") center 57% / cover no-repeat;
   opacity: 0.9;
   mask-image: linear-gradient(90deg, transparent 0%, black 36%, black 83%, transparent), linear-gradient(0deg, transparent, black 24%, black 82%, transparent);
   mask-composite: intersect;
@@ -720,6 +730,9 @@ a[href^="mailto"] {
 .hdd-home-card { grid-template-columns: minmax(0, 1fr); }
 
 
+.home-drilling-heading > div > small {
+  color: #5919d2;
+}
 .home-drilling-heading {
   display: flex;
   align-items: center;
@@ -781,19 +794,9 @@ a[href^="mailto"] {
 .field-gallery-track figcaption {
   padding: 0.5rem 0.9rem;
 }
-.field-gallery-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.65rem;
-}
-.field-gallery-controls button {
-  padding: 0.55rem 0.8rem;
-  background: white;
-  border: 1px solid #9aa5af;
-  border-radius: 4px;
-  color: #172533;
+.field-gallery-track:focus-visible {
+  outline: 2px solid #765090;
+  outline-offset: 3px;
 }
 .rig-model {
   border-radius: 5px;
@@ -817,14 +820,13 @@ a[href^="mailto"] {
     display: grid;
   }
   .drilling-signature img {
-    width: 56px;
-    height: 56px;
+    width: 84px;
+    height: auto;
   }
 }
 
 .hdd-home-card .service-card-image {
-  object-fit: contain;
-  background: white;
+  object-position: center 60%;
 }
 
 
@@ -839,4 +841,161 @@ a[href^="mailto"] {
 }
 .field-gallery-photo img {
   user-select: none;
+}
+
+.why-choose {
+  position: relative;
+  isolation: isolate;
+}
+.why-choose::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/images/branding/pheronix-mark.svg") right 8vw center /
+    clamp(11rem, 27vw, 22rem) auto no-repeat;
+  opacity: 0.1;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .why-choose::before {
+    background-position: right 4vw center;
+    opacity: 0.07;
+  }
+}
+
+.project-experience {
+  margin-bottom: 2rem;
+}
+.project-organizations > h2 {
+  margin-bottom: 1.1rem;
+}
+.project-logo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.project-logo-grid li {
+  display: grid;
+  place-items: center;
+  height: 7.75rem;
+  min-width: 0;
+  padding: 0.85rem;
+  background: #fff;
+  border: 1px solid #e0e5e9;
+  border-radius: 6px;
+}
+.project-logo-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 5.75rem;
+  object-fit: contain;
+}
+.project-reference-request {
+  margin-top: 2rem;
+}
+@media (max-width: 900px) {
+  .project-logo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .project-logo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .project-logo-grid li {
+    height: 6.25rem;
+  }
+}
+
+.about-page {
+  background: var(--about-background, #fff);
+  color: var(--about-foreground, #000);
+}
+.about-page a:not(.button) {
+  color: inherit;
+}
+.about-page .company-leadership > div {
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+}
+.about-page button:disabled {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  padding: 0.45rem 0.75rem;
+}
+.about-page :focus-visible {
+  outline-color: currentColor;
+}
+
+.hdd-workflow {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+.hdd-workflow-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin-block: 1.5rem 2rem;
+  list-style-position: inside;
+}
+.hdd-workflow-steps li {
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+  background: white;
+  border: 1px solid #d9dce5;
+  border-radius: 6px;
+}
+.hdd-workflow-steps li::marker {
+  color: #5919d2;
+  font-weight: 700;
+}
+.hdd-workflow-steps h3 {
+  display: inline;
+  font-size: 1.18rem;
+}
+.hdd-workflow-steps p {
+  margin: 0.6rem 0 0;
+}
+@media (max-width: 700px) {
+  .hdd-workflow-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.equipment-page {
+  min-height: 0;
+  padding-bottom: 1.5rem;
+}
+.equipment-page h1 {
+  margin-bottom: 0;
+}
+.equipment-gallery {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+.equipment-gallery-intro {
+  margin-bottom: 1.5rem;
+}
+.equipment-gallery > h2 {
+  margin-top: 2.5rem;
+}
+.equipment-gallery .picker {
+  gap: 0.85rem;
+}
+@media (max-width: 700px) {
+  .equipment-gallery .picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.project-client-note {
+  max-width: none;
+  margin-block: 0.9rem 0;
+  text-align: right;
+  color: #4f3281;
+  font-weight: 650;
 }

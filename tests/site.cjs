@@ -79,8 +79,8 @@ const server = createServer((req, res) => {
     await diagram.getByRole("img", { name: "Pipe following the reamer toward the rig" }).waitFor();
     await diagram.getByText(/drawing the pipe into the widened bore/).waitFor();
     await page.getByRole("button", { name: "Navigation menu" }).click();
-    await page.getByRole("button", { name: "Service pages" }).click();
-    await page.locator(".dropdown a").first().click();
+    await page.locator("#navigation").getByRole("link", { name: "Services", exact: true }).click();
+    await page.getByRole("link", { name: "Explore HDD services" }).click();
     await page
       .locator("main")
       .getByText("Get a Quote", { exact: true })
@@ -91,8 +91,7 @@ const server = createServer((req, res) => {
     assert.equal(await page.locator(".service-card-image").count(), 1);
     await page.getByRole("heading", { name: "Horizontal Directional Drilling" }).waitFor();
     await page.goto(base + "/equipment");
-    await page.locator(".picker button").last().click();
-    await page.locator(".photo").click();
+    await page.locator(".equipment-gallery .picker button").last().click();
     assert(await page.locator("dialog").isVisible());
     await page.keyboard.press("Escape");
     assert(!(await page.locator("dialog").isVisible()));
@@ -124,7 +123,7 @@ const server = createServer((req, res) => {
     );
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: nine routes at eight widths, links, metadata, mobile dropdown, HDD-only services and quote fields, image viewer, validation and failed send.",
+      "PASS: nine routes at eight widths, links, metadata, mobile navigation, HDD-only services and quote fields, image viewer, validation and failed send.",
     );
   } finally {
     await browser.close();
