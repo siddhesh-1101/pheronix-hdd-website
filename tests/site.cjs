@@ -69,6 +69,11 @@ const server = createServer((req, res) => {
     }
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(base);
+    await page.getByRole("button", { name: "Next field photo" }).click();
+    await page.getByText("XCMG XZ320E in the field", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Previous field photo" }).click();
+    await page.getByText("Roadside drilling in Ozar", { exact: true }).waitFor();
+    assert.equal(await page.locator(".client-strip img").count(), 5);
     const diagram = page.getByRole("region", { name: "How horizontal directional drilling works" });
     assert.equal(await diagram.getByRole("button", { name: "1. Pilot bore" }).getAttribute("aria-pressed"), "true");
     const reaming = diagram.getByRole("button", { name: "2. Reaming" });
@@ -81,6 +86,13 @@ const server = createServer((req, res) => {
     await page.getByRole("button", { name: "Navigation menu" }).click();
     await page.locator("#navigation").getByRole("link", { name: "Services", exact: true }).click();
     await page.getByRole("link", { name: "Explore HDD services" }).click();
+    const stages = page.locator(".hdd-workflow details");
+    assert.equal(await stages.count(), 6);
+    assert(await stages.first().locator("p").isVisible());
+    await stages.last().locator("summary").focus();
+    await page.keyboard.press("Enter");
+    assert(await stages.last().locator("p").isVisible());
+    assert(!(await stages.first().locator("p").isVisible()));
     await page
       .locator("main")
       .getByText("Get a Quote", { exact: true })
@@ -115,6 +127,7 @@ const server = createServer((req, res) => {
     await page.locator("[name=phone]").fill("1234567890");
     await page.locator("textarea").fill("Browser validation test");
     await page.locator("[type=checkbox]").check();
+    await page.route("https://api.emailjs.com/**", route => route.abort());
     await page.getByText("Send enquiry", { exact: true }).click();
     await page.getByRole("alert").waitFor();
     assert.equal(

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Menu, X } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import Enquiry from "./Enquiry";
 import { companyName, businessEmail as recipient, officeAddress, officeDirections, phones, hddName, hddPath } from "./company";
 import HddDiagram from "./HddDiagram";
+import SpotlightCard from "./components/spotlight/SpotlightCard";
 import "./styles.css";
 
 const logo = "/images/branding/pheronix-logo.svg";
@@ -46,6 +47,7 @@ function Button({ href, children, secondary = false }) {
   return (
     <a className={"button " + (secondary ? "secondary" : "")} href={href}>
       {children}
+      <ArrowUpRight size={16} aria-hidden="true" />
     </a>
   );
 }
@@ -255,6 +257,7 @@ function Projects() {
   return (
     <>
       <div className="project-experience">
+        <div className="project-narrative">
         <h2>HDD project experience</h2>
         <p>
           We work with local companies on horizontal directional drilling projects,
@@ -263,6 +266,13 @@ function Projects() {
           around the site conditions, available access, and the pipe or duct
           being installed.
         </p>
+        <a href="/contact?type=General%20Business%20Enquiry">Discuss a similar crossing <ArrowUpRight size={16} aria-hidden="true" /></a>
+        </div>
+        <figure className="project-field-photo">
+          <img src={fleet + "roadside-drilling-crew.webp"} width="1170" height="698"
+            alt="Field crew working beside a tracked drilling rig at the roadside" />
+          <figcaption>Roadside drilling in Ozar</figcaption>
+        </figure>
       </div>
       <div className="project-organizations" aria-labelledby="project-clients-title">
         <h2 id="project-clients-title">Our clients</h2>
@@ -285,6 +295,80 @@ function Projects() {
         </Button>
       </div>
     </>
+  );
+}
+
+// Adapted from the customer-logo section of Kedhareswer Naidu's Cairn template.
+function ClientStrip() {
+  return (
+    <section className="client-strip" aria-label="Our clients">
+      <a href="/projects">Our clients <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <ul>
+        {projectClients.map(([file, name, width, height]) => (
+          <li key={file}><img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height} /></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const heroScenes = [
+  ["roadside-drilling-crew.webp", "Roadside drilling in Ozar", "Pheronix crew operating a directional drilling rig beside a road"],
+  ["xcmg-xz320e-front.webp", "XCMG XZ320E in the field", "Front view of the tracked XCMG rig and drill carriage"],
+  ["steton-cab-rig.webp", "Steton rig in transit", "Cab-equipped Steton rig secured on a transport bed"],
+];
+
+function FieldHero() {
+  const [scene, setScene] = useState(0);
+  const [file, caption, alt] = heroScenes[scene];
+  function step(direction) {
+    setScene(current => (current + direction + heroScenes.length) % heroScenes.length);
+  }
+  return (
+    <section className="field-hero" aria-labelledby="home-title">
+      <img className="hero-landscape" key={file} src={fleet + file} alt={alt} fetchPriority="high" />
+      <div className="hero-copy">
+        <small>Horizontal directional drilling</small>
+        <h1 id="home-title">Building<br />Infrastructure.<br /><em>Beyond the Surface.</em></h1>
+        <p>Specialized horizontal directional drilling and underground infrastructure solutions for energy and utility networks.</p>
+        <div className="hero-actions">
+          <Button href="/projects">Explore Our Projects</Button>
+          <Button secondary href="/quote">Get a Quote</Button>
+        </div>
+      </div>
+      <div className="hero-fieldbar">
+        <a href="#capabilities"><ArrowDownRight size={18} aria-hidden="true" /> Our capabilities</a>
+        <div className="scene-switcher">
+          <span aria-live="polite" aria-atomic="true">{caption}</span>
+          <button onClick={() => step(-1)} aria-label="Previous field photo"><ArrowLeft /></button>
+          <button onClick={() => step(1)} aria-label="Next field photo"><ArrowRight /></button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const capabilityCards = [
+  { title: hddName, href: hddPath, file: "steton-cab-rig.webp", copy: hddDescription, link: "Explore HDD services" },
+  { title: "Our drilling fleet", href: "/equipment", file: "xcmg-xz320e-carriage.webp", link: "View equipment" },
+  { title: "Crossings and pipelines", href: "/projects", file: "pilot-drill-head.webp", link: "View projects" },
+];
+
+function CapabilityGrid() {
+  return (
+    <div className="capability-grid">
+      {capabilityCards.map(({ title, href, file, copy, link }) => (
+        <SpotlightCard key={href} className="capability-tile" spotlightColor="#ffcf73" proximity={0} flare={false}>
+          <img className="tile-image" src={fleet + file} alt="" loading="lazy" />
+          <div className="tile-copy">
+            {copy && <HddRigIcon />}
+            <h3>{title}</h3>
+            {copy && <p>{copy}</p>}
+            <a href={href}>{link}<ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
+        </SpotlightCard>
+      ))}
+    </div>
   );
 }
 
@@ -430,32 +514,9 @@ function HomeQuoteGuide() {
 function Home() {
   return (
     <>
-      <section className="hero hero-photo">
-        <div>
-          <small>Horizontal directional drilling</small>
-          <h1>
-            Building Infrastructure.
-            <br />
-            <em>Beyond the Surface.</em>
-          </h1>
-          <p>
-            Specialized horizontal directional drilling and underground
-            infrastructure solutions for energy and utility networks.
-          </p>
-          <Button href="/projects">Explore Our Projects</Button>{" "}
-          <Button secondary href="/quote">
-            Get a Quote
-          </Button>
-        </div>
-        <img
-          src={fleet + "roadside-drilling-crew.webp"}
-          width="1170"
-          height="698"
-          fetchPriority="high"
-          alt="Pheronix crew operating a directional drilling rig beside a road"
-        />
-      </section>
-      <section className="home-drilling">
+      <FieldHero />
+      <ClientStrip />
+      <section className="home-drilling" id="capabilities">
         <div className="home-drilling-heading">
           <div>
             <small>Capabilities</small>
@@ -466,7 +527,7 @@ function Home() {
             <p>“Engineering the Future Below Ground”</p>
           </div>
         </div>
-        <HddServiceCard />
+        <CapabilityGrid />
       </section>
       <HomeApplications />
       <HddDiagram />
@@ -547,12 +608,22 @@ const hddStages = [
 function HddWorkflow() {
   return (
     <div className="hdd-workflow" aria-labelledby="hdd-workflow-title">
-      <h2 id="hdd-workflow-title">How an HDD crossing is planned and executed</h2>
+      <div className="workflow-intro">
+        <h2 id="hdd-workflow-title">How an HDD crossing is planned and executed</h2>
+        <img src={fleet + "pilot-drill-head.webp"} loading="lazy"
+          alt="Pilot drill head and rod at the entry point of a crossing" />
+      </div>
       <ol className="hdd-workflow-steps">
-        {hddStages.map(({ title, description }) => (
+        {hddStages.map(({ title, description }, index) => (
           <li key={title}>
-            <h3>{title}</h3>
-            <p>{description}</p>
+            <details name="crossing-workflow" open={index === 0}>
+              <summary>
+                <span className="stage-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                {title}
+                <span className="stage-indicator" aria-hidden="true" />
+              </summary>
+              <p>{description}</p>
+            </details>
           </li>
         ))}
       </ol>
