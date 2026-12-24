@@ -265,6 +265,10 @@ const projectClients = [
   ["mahatransco", "MAHATRANSCO", 390, 147],
   ["mahavitaran", "Mahavitaran", 384, 167],
   ["onix", "Onix Renewable Limited", 379, 379],
+  ["mas-constructions", "MAS Constructions", 456, 185],
+  ["hpcl", "HPCL", 337, 336],
+  ["gail", "GAIL (India) Limited", 396, 274],
+  [null, "Ruchi Gas"],
 ];
 
 const siteAlbums = {
@@ -446,14 +450,7 @@ function Projects() {
       <SiteGallery />
       <div className="project-organizations" aria-labelledby="project-clients-title">
         <h2 id="project-clients-title">Our clients</h2>
-        <ul className="project-logo-grid">
-          {projectClients.map(([file, name, width, height]) => (
-            <li key={file}>
-              <img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height} />
-            </li>
-          ))}
-        </ul>
-
+        <ClientList className="project-logo-grid" />
       </div>
       <div className="project-reference-request">
         <p>
@@ -468,16 +465,28 @@ function Projects() {
   );
 }
 
+function ClientList({ className }) {
+  return (
+    <ul className={className}>
+      {projectClients.map(([file, name, width, height]) => (
+        <li key={name}>
+          {file ? (
+            <img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height} />
+          ) : (
+            <span className="client-name">{name}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // Adapted from the customer-logo section of Kedhareswer Naidu's Cairn template.
 function ClientStrip() {
   return (
     <section className="client-strip" aria-label="Our clients">
       <a href="/projects">Our clients <ArrowUpRight size={15} aria-hidden="true" /></a>
-      <ul>
-        {projectClients.map(([file, name, width, height]) => (
-          <li key={file}><img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height} /></li>
-        ))}
-      </ul>
+      <ClientList />
     </section>
   );
 }
@@ -684,7 +693,7 @@ function HomeFaq() {
       </details>
       <details>
         <summary>Who do you work with?</summary>
-        <p>Our clients include Torrent Power, MNGL, MAHATRANSCO, Mahavitaran, Onix Renewable Limited, HPCL and Mass Construction, along with other local companies.</p>
+        <p>Our clients include Torrent Power, MNGL, MAHATRANSCO, Mahavitaran, Onix Renewable Limited, MAS Constructions, HPCL, GAIL (India) Limited and Ruchi Gas.</p>
       </details>
     </section>
   );

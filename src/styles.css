@@ -1196,8 +1196,9 @@ header {
   border-bottom: 1px solid var(--hairline);
 }
 .client-strip > a { color: var(--ink); text-decoration: none; }
-.client-strip ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
+.client-strip ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
 .client-strip li { display: grid; place-items: center; min-width: 0; }
+.client-name { text-align: center; font-size: clamp(.85rem, 1.5vw, 1.2rem); font-weight: 750; }
 .client-strip img { display: block; width: 100%; max-width: 8rem; height: 2.8rem; object-fit: contain; }
 .home-drilling { background: var(--paper); }
 .home-drilling-heading h2, .page h1 { letter-spacing: -.055em; }
@@ -1273,9 +1274,7 @@ header {
   .capability-tile:first-child { grid-column: 1 / -1; grid-row: auto; min-height: 18rem; }
 }
 @media (max-width: 500px) {
-  .client-strip ul { grid-template-columns: repeat(6, 1fr); }
-  .client-strip li { grid-column: span 2; }
-  .client-strip li:nth-child(4) { grid-column: 2 / span 2; }
+  .client-strip ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .capability-grid { grid-template-columns: 1fr; }
   .capability-tile { min-height: 11rem; }
 }

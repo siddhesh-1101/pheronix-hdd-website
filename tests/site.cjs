@@ -75,7 +75,12 @@ const server = createServer((req, res) => {
     await page.getByText("Our team with the Steton S200", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Previous field photo" }).click();
     await page.getByText("Roadside drilling in Ozar", { exact: true }).waitFor();
-    assert.equal(await page.locator(".client-strip img").count(), 5);
+    const clients = page.locator(".client-strip li");
+    assert.equal(await clients.count(), 9);
+    for (const name of ["MAS Constructions", "HPCL", "GAIL (India) Limited"]) {
+      await clients.getByRole("img", { name, exact: true }).evaluate(img => img.decode());
+    }
+    await clients.getByText("Ruchi Gas", { exact: true }).waitFor();
     const diagram = page.getByRole("region", { name: "How an HDD crossing is planned and executed" });
     const control = name => diagram.getByRole("button", { name, exact: true });
     await control("Pause").click();
