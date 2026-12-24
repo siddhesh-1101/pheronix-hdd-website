@@ -146,19 +146,15 @@ function HddServiceCard({ illustrated = false }) {
 
 const fleetPhotos = [
     ["steton-s200-team.webp", "Steton S200 · with the crew"],
-    ["steton-cab-rig.webp", "All Latest Machinery imported internationally", "Steton HDD rig secured to a transport bed between shipping containers"],
     ["roadside-drilling-crew.webp", "Crew at a roadside drilling setup"],
     ["pilot-drill-head.webp", "Pilot drill head at the entry point"],
     ["roadside-rig.webp", "HDD rig at a roadside work site"],
     ["steton-s200-carriage.webp", "Steton S200 · carriage detail"],
-].map(([file, caption, alt = caption]) => [fleet + file, caption, alt]);
+].map(([file, caption]) => [fleet + file, caption, caption]);
 
 const referencePhotos = [
   ["machinery/s280-rig.webp", "Steton S280 HDD rig"],
   ["machinery/steton-s600a.webp", "Steton S600A HDD rig"],
-  ["machinery/steton-s800.webp", "Steton S800 HDD rig"],
-  ["machinery/large-drilling-rig.webp", "HDD rig with raised drill frame"],
-  ["machinery/ditch-witch-rig.webp", "Ditch Witch drilling rig"],
   ["field/drilling-rig.webp", "Directional drilling rig at an entry pit"],
   ["field/entry-pit.webp", "Drill rod and entry pit"],
   ["field/reaming.webp", "Reamer and pullback connection"],
