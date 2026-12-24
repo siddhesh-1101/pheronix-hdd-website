@@ -229,19 +229,21 @@ function Equipment({ full = false }) {
       {full && (
         <>
           <div className="fleet-feature">
-            <button type="button" aria-haspopup="dialog" aria-label="View the GD450-LS rig" onClick={() => selectPhoto(0)}>
-              <img src={field("gd450-ls")} alt="GD450-LS rig with drill rods laid out alongside the tracks" />
-            </button>
-            <div>
-              <small className="technical-label">Fleet addition</small>
-              <h2>GD450-LS</h2>
-              <strong>45-ton HDD rig</strong>
-              <p>We match the rig to the crossing length, pipe diameter, ground conditions and available space.</p>
+            <div className="fleet-feature-photos">
+              {fleetPhotos.slice(0, 4).map(([src, , description], index) => (
+                <button key={src} type="button" aria-haspopup="dialog" aria-label={"Enlarge photo of " + description.toLowerCase()} onClick={() => selectPhoto(index)}>
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+            <div className="fleet-feature-copy">
+              <h2>Rigs for different crossings</h2>
+              <p>Our fleet includes rigs for tight urban sites and larger crossings. We choose the rig and tooling for each job based on the crossing length, pipe diameter, ground conditions and site access.</p>
               <a href={hddPath + "#air-hammer"}>Air hammer drilling in rock <ArrowUpRight size={16} /></a>
             </div>
           </div>
           <h2>Rigs and field equipment</h2>
-          {thumbnails(fleetPhotos.slice(1), 1)}
+          {thumbnails(fleetPhotos.slice(4), 4)}
           <h2>Equipment and tooling references</h2>
           {thumbnails(referencePhotos, fleetPhotos.length)}
         </>
