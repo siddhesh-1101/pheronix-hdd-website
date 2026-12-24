@@ -1543,3 +1543,18 @@ header {
   .site-gallery dialog img { height: min(70dvh, 100dvh - 10rem); }
   .home-gallery .site-photos button:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 2; }
 }
+
+.home-field-team {
+  color: white;
+  background:
+    linear-gradient(100deg, #101b29df, #101b29f2 62%, #101b29ee),
+    #101b29 url("/images/fleet/rig-support.jpg") center 55% / cover no-repeat;
+}
+.home-field-team p { color: #e1e8f0; }
+.home-equipment { padding-block: clamp(1.4rem, 3.3vw, 3rem); }
+.home-equipment .split { gap: clamp(1rem, 2.6vw, 2.6rem); }
+.home-equipment .photo img { aspect-ratio: 2.05; max-height: 17rem; }
+.home-equipment .picker img { aspect-ratio: 1.85; }
+@media (max-width: 720px) {
+  .home-equipment .photo img { aspect-ratio: 1.9; }
+}

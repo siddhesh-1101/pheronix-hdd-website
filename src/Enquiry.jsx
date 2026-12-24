@@ -67,7 +67,7 @@ export default function Enquiry({ quote }) {
     }
   }
   return (
-    <form onSubmit={submit} onInput={(e) => e.target.setCustomValidity?.("")}>
+    <form id={quote ? undefined : "enquiry"} onSubmit={submit} onInput={(e) => e.target.setCustomValidity?.("")}>
       <fieldset disabled={status === "sending"}>
         {!quote && (
           <label>

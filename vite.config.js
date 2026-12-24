@@ -9,7 +9,7 @@ const pages = {
   ],
   "/about": [
     "About Us",
-    "Learn about Pheronix’s operational experience since 2012 and its approach to field planning.",
+    "Learn about Pheronix’s operational experience since 2010 and its approach to field planning.",
   ],
   "/services": [
     "Infrastructure Services",

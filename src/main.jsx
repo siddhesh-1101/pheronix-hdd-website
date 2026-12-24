@@ -46,6 +46,7 @@ if (location.pathname === "/" && legacy[location.hash.slice(1)])
 const path = location.pathname.replace(/\/$/, "") || "/";
 const hddDescription = "Trenchless crossings for gas, water and utility networks.";
 const links = Object.entries(routes).slice(0, 6);
+const enquiryHref = "/contact?type=General%20Business%20Enquiry#enquiry";
 function Button({ href, children, secondary = false }) {
   return (
     <a className={"button " + (secondary ? "secondary" : "")} href={href}>
@@ -104,7 +105,7 @@ function Header() {
             {title}
           </a>
         ))}
-        <Button href="/quote">Get a Quote</Button>
+        <Button href={enquiryHref}>Make an Enquiry</Button>
       </nav>
     </header>
   );
@@ -208,7 +209,7 @@ function Equipment({ full = false }) {
   }
 
   return (
-    <section className={full ? "equipment-gallery" : undefined}>
+    <section className={full ? "equipment-gallery" : "home-equipment"}>
       <div className={full ? "equipment-gallery-intro" : "split"}>
         <div>
           <h2>{full ? "Our drilling fleet" : "Drilling in the field"}</h2>
@@ -572,7 +573,7 @@ function OfficeContact() {
 function About() {
   return (
     <p>
-      Our team brings drilling experience dating back to 2012. Operators and tracking crews work together to guide each bore around existing utilities and bring the pipe through to the entry point.
+      Our team brings drilling experience dating back to 2010. Operators and tracking crews work together to guide each bore around existing utilities and bring the pipe through to the entry point.
     </p>
   );
 }
@@ -581,7 +582,7 @@ function CTA() {
     <section className="dark">
       <h2>Let's Build Together.</h2>
       <p>Discuss your next infrastructure project with our team.</p>
-      <Button href="/quote">Get a Quote</Button>{" "}
+      <Button href={enquiryHref}>Make an Enquiry</Button>{" "}
       <Button secondary href="/contact">
         Contact Our Team
       </Button>
@@ -719,7 +720,7 @@ function Home() {
         <small>Gallery</small>
         <SiteGallery albums={homeAlbums} filters={homeFilters} title="Rigs, crews and crossings" />
       </section>
-      <section className="split tinted">
+      <section className="split tinted home-field-team">
         <img
           src={fleet + "rig-team.jpg"}
           loading="lazy"
