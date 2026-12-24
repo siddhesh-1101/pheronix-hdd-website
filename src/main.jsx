@@ -212,7 +212,6 @@ function Equipment({ full = false }) {
       <div className={full ? "equipment-gallery-intro" : "split"}>
         <div>
           <h2>{full ? "Our drilling fleet" : "Drilling in the field"}</h2>
-          {full && <p>Steton S200 and S350, Zoomlion ZHD330 and the 45-ton GD450-LS.</p>}
           <Button href={full ? "/contact?type=Equipment%20Enquiry" : "/equipment"}>
             {full ? "Enquire about equipment" : "View equipment photos"}
           </Button>
