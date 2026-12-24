@@ -122,10 +122,10 @@ function HddRigIcon() {
 }
 
 const fleetPhotos = [
-    [field("gd450-ls"), "GD450-LS · 45-ton HDD rig"],
-    ["zhd330-rig.webp", "Zoomlion ZHD330"],
-    [field("steton-s350"), "Steton S350 at a city crossing"],
-    [field("steton-s200"), "Steton S200 on site"],
+    [field("gd450-ls"), "GD450-LS · 45-ton HDD rig", "Directional drilling rig with drill rods laid out on site"],
+    ["zhd330-rig.webp", "Zoomlion ZHD330", "Green drilling rig on a transport truck"],
+    [field("steton-s350"), "Steton S350 at a city crossing", "Yellow drilling rig set up along a city street"],
+    [field("steton-s200"), "Steton S200 on site", "Close-up of a drill carriage at the work site"],
     [field("gd450-dusk"), "GD450-LS carriage at dusk"],
     ["pheronix-steton.jpg", "Pheronix Steton rig on site"],
     ["f2-locator.jpg", "Checking the bore path with an F2 locator"],
@@ -135,7 +135,7 @@ const fleetPhotos = [
     ["pilot-drill-head.webp", "Pilot drill head at the entry point"],
     ["roadside-rig.webp", "HDD rig at a roadside work site"],
     ["steton-s200-carriage.webp", "Steton S200 · carriage detail"],
-].map(([file, caption]) => [photoSrc(file), caption, caption]);
+].map(([file, caption, portfolioCaption]) => [photoSrc(file), caption, portfolioCaption]);
 
 const referencePhotos = [
   ["field/rock-reamer.webp", "Roller-cone rock reamer"],
@@ -175,7 +175,8 @@ function Equipment({ full = false }) {
   const [selected, choose] = useState(0);
   const dialog = useRef(null);
   const images = full ? [...fleetPhotos, ...referencePhotos] : fleetPhotos.slice(0, 4);
-  const [activeSrc, activeCaption, activeAlt] = images[selected];
+  const [activeSrc, caption, portfolioCaption] = images[selected];
+  const activeCaption = full ? caption : portfolioCaption;
   const swipe = usePhotoSwipe(step);
 
   function step(direction) {
@@ -190,11 +191,11 @@ function Equipment({ full = false }) {
   function thumbnails(photos, offset = 0) {
     return (
       <div className="picker">
-        {photos.map(([src, caption], i) => (
+        {photos.map(([src, caption, portfolioCaption], i) => (
           <button
             key={src}
             type="button"
-            aria-label={caption}
+            aria-label={full ? caption : portfolioCaption}
             aria-pressed={full ? undefined : selected === i}
             aria-haspopup={full ? "dialog" : undefined}
             onClick={() => selectPhoto(offset + i)}
@@ -210,19 +211,17 @@ function Equipment({ full = false }) {
     <section className={full ? "equipment-gallery" : undefined}>
       <div className={full ? "equipment-gallery-intro" : "split"}>
         <div>
-          <h2>Our drilling fleet</h2>
-          <p>
-            Steton S200 and S350, Zoomlion ZHD330 and the 45-ton GD450-LS.
-                    </p>
+          <h2>{full ? "Our drilling fleet" : "Drilling in the field"}</h2>
+          {full && <p>Steton S200 and S350, Zoomlion ZHD330 and the 45-ton GD450-LS.</p>}
           <Button href={full ? "/contact?type=Equipment%20Enquiry" : "/equipment"}>
-            {full ? "Enquire about equipment" : "Explore Our Equipment"}
+            {full ? "Enquire about equipment" : "View equipment photos"}
           </Button>
         </div>
         {!full && (
           <div>
             <button className="photo" type="button" onClick={() => dialog.current.showModal()}
               aria-label={"Enlarge " + activeCaption}>
-              <img src={activeSrc} alt={activeAlt} loading="lazy" />
+              <img src={activeSrc} alt={activeCaption} loading="lazy" />
             </button>
             {thumbnails(images)}
           </div>
@@ -250,7 +249,7 @@ function Equipment({ full = false }) {
       )}
       <dialog className="equipment-viewer" ref={dialog} aria-label="Equipment image gallery">
         <button type="button" autoFocus onClick={() => dialog.current.close()}>Close image</button>
-        <img {...swipe} src={activeSrc} alt={activeAlt} loading="lazy" />
+        <img {...swipe} src={activeSrc} alt={activeCaption} loading="lazy" />
         <p aria-live="polite">{activeCaption}</p>
         <button type="button" onClick={() => step(-1)}>Previous image</button>
         <button type="button" onClick={() => step(1)}>Next image</button>
