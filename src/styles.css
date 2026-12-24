@@ -89,13 +89,14 @@ header {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: white;
-  border-bottom: 1px solid #ddd;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 76px;
+  min-height: 78px;
   gap: 1rem;
+  background: linear-gradient(105deg, #201733 0%, #101820 43%);
+  color: #f4f1f9;
+  border-bottom: 1px solid #463957;
 }
 .brand {
   display: inline-flex;
@@ -113,13 +114,32 @@ footer .brand img {
   filter: brightness(1.75) saturate(0.8);
 }
 header .brand {
-  color: #5919d2;
+  gap: .8rem;
+  flex-shrink: 0;
 }
-header .brand img {
-  width: 38px;
-  height: 38px;
+.brand-badge {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: .75rem;
+  background: #eee4ff;
 }
-.brand span {
+.brand-badge::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 12px;
+  height: 5px;
+  border-radius: 5px 0 .75rem 0;
+  background: var(--gold);
+}
+header .brand-badge img {
+  width: 35px;
+  height: 35px;
+}
+.brand-name {
   font-size: 1.2rem;
   font-weight: 750;
   line-height: 1.05;
@@ -131,25 +151,60 @@ header .brand img {
 .menu {
   display: none;
 }
+header .brand-name {
+  font-size: 1.38rem;
+  letter-spacing: -.035em;
+}
+header .brand-name small {
+  margin-top: .22rem;
+  color: #ded0f6;
+  font-size: .65rem;
+  font-weight: 650;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
 #navigation {
   display: flex;
   align-items: center;
-  gap: clamp(0.65rem, 1.85vw, 1.55rem);
+  gap: clamp(.75rem, 1.5vw, 1.4rem);
+  font-size: .91rem;
+  font-weight: 600;
 }
-#navigation a {
-  color: inherit;
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: .18rem;
+  padding: .22rem;
+  border: 1px solid #ded0f633;
+  border-radius: .75rem;
+  background: #ffffff08;
+}
+.nav-links a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: #e9e4ef;
   text-decoration: none;
-  padding-block: 0.65rem;
+  padding: .6rem clamp(.5rem, 1vw, .92rem);
+  border-radius: .5rem;
+  white-space: nowrap;
 }
-#navigation a[aria-current] {
-  text-decoration: underline;
-  text-decoration-color: #985f14;
+.nav-links a:hover { background: #ffffff12; }
+.nav-links a[aria-current="page"] {
+  background: #b48bef30;
+  color: white;
+  box-shadow: inset 0 -2px var(--gold);
 }
+header :is(a, button):focus-visible { outline-color: var(--gold); }
 .menu {
-  background: white;
-  border: 0;
-  padding: 0.65rem;
+  background: #ffffff0b;
+  border: 1px solid #ded0f655;
+  border-radius: .55rem;
+  min-height: 44px;
+  padding: .55rem .7rem;
   color: inherit;
+  font-size: .88rem;
+  font-weight: 650;
 }
 footer a {
   display: block;
@@ -422,28 +477,34 @@ a[href^="mailto"] {
   overflow-wrap: anywhere;
 }
 @media (max-width: 960px) {
-  header { min-height: 64px; }
+  header { min-height: 68px; }
+  header .brand-badge { width: 43px; height: 43px; }
+  header .brand-badge img { width: 31px; height: 31px; }
   .menu {
-    display: grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
   }
   #navigation {
     display: none;
     position: absolute;
     inset: 100% 0 auto;
-    background: white;
+    background: #141b28;
     padding: 1rem 5vw;
-    max-height: calc(100dvh - 64px);
+    max-height: calc(100dvh - 68px);
     overscroll-behavior: contain;
     overflow: auto;
-    border-bottom: 1px solid #ccd3d7;
+    border-bottom: 1px solid #463957;
+    box-shadow: 0 14px 20px #10182045;
   }
   #navigation.open {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.25rem;
+    gap: .75rem;
   }
+  .nav-links { flex-direction: column; align-items: stretch; }
+  .nav-links a { min-height: 44px; padding-inline: .85rem; }
   #navigation .button {
     align-self: stretch;
   }
@@ -464,10 +525,6 @@ a[href^="mailto"] {
   .brand img {
     width: 48px;
     height: 48px;
-  }
-  header .brand img {
-    width: 36px;
-    height: 36px;
   }
   .page {
     padding-top: 2rem;
@@ -1089,12 +1146,6 @@ details[open] .stage-indicator::before { content: "−"; }
   --violet: #5919d2;
   --hairline: #dedbd5;
 }
-header {
-  background: rgb(255 255 255 / 96%);
-  border-bottom-color: var(--hairline);
-}
-#navigation { font-size: .92rem; font-weight: 550; }
-#navigation a[aria-current] { text-decoration-color: var(--violet); text-decoration-thickness: 2px; }
 .button {
   background: var(--gold);
   border-color: var(--gold);

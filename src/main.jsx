@@ -55,11 +55,17 @@ function Button({ href, children, secondary = false }) {
     </a>
   );
 }
-function Brand() {
+function Brand({ inHeader = false }) {
   return (
-    <a className="brand" href="/">
-      <img src={logoMark} width="58" height="58" alt="" />
-      <span>
+    <a className="brand" href="/" aria-label="Pheronix Infrastructure home">
+      {inHeader ? (
+        <span className="brand-badge" aria-hidden="true">
+          <img src={logoMark} width="38" height="38" alt="" />
+        </span>
+      ) : (
+        <img src={logoMark} width="58" height="58" alt="" />
+      )}
+      <span className="brand-name">
         Pheronix<small>Infrastructure</small>
       </span>
     </a>
@@ -88,7 +94,7 @@ function Header() {
         }
       }}
     >
-      <Brand />
+      <Brand inHeader />
       <button
         className="menu"
         ref={toggle}
@@ -97,14 +103,19 @@ function Header() {
         aria-controls="navigation"
         onClick={() => setOpen(!open)}
       >
-        {open ? <X /> : <Menu />}
+        <span>{open ? "Close" : "Menu"}</span>
+        {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
       </button>
-      <nav id="navigation" className={open ? "open" : ""}>
-        {links.map(([url, title]) => (
-          <a key={url} aria-current={path === url || (path === hddPath && url === "/services") ? "page" : undefined} href={url}>
-            {title}
-          </a>
-        ))}
+      <nav id="navigation" aria-label="Main navigation" className={open ? "open" : ""} onClick={event => {
+        if (event.target.closest("a")) setOpen(false);
+      }}>
+        <div className="nav-links">
+          {links.map(([url, title]) => (
+            <a key={url} aria-current={path === url || (path === hddPath && url === "/services") ? "page" : undefined} href={url}>
+              {title}
+            </a>
+          ))}
+        </div>
         <Button href={enquiryHref}>Make an Enquiry</Button>
       </nav>
     </header>
