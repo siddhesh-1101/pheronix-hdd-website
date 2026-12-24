@@ -1,102 +1,143 @@
-import React, { useState } from "react";
-import HddRigModel from "./HddRigModel";
+import React, { useEffect, useRef, useState } from "react";
 
-const stages = [
-  {
-    name: "Pilot bore",
-    description: "The rig pushes rotating drill rods into the ground. A steerable drill head follows the planned path beneath the crossing and surfaces on the far side.",
-    legend: "Drill head moving toward the exit",
-  },
-  {
-    name: "Reaming",
-    description: "At the exit, the crew replaces the drill head with a reamer. The rig pulls the rotating reamer back through the pilot bore, widening the path for the pipe.",
-    legend: "Reamer moving back toward the rig",
-  },
-  {
-    name: "Pipe pullback",
-    description: "The pipe is attached behind the reamer with a swivel. The rig pulls the assembly toward the entry, drawing the pipe into the widened bore.",
-    legend: "Pipe following the reamer toward the rig",
-  },
+const route = "M120 108 C245 292 555 292 690 108";
+const diagrams = [
+  "Rig beside the road with three existing utilities below the surface",
+  "Planned bore from entry to exit below existing utilities",
+  "Pilot bore advancing from the rig toward the exit",
+  "Reamer widening the pilot bore toward the rig",
+  "Pipe being pulled from the exit toward the rig",
+  "Completed pipe beneath the utilities, checked and handed over",
 ];
 
-const bore = "M132 124 C190 154 216 252 345 252 H448 C561 252 594 167 660 124";
+function Crossing({ stage }) {
+  return (
+    <svg className="hdd-cutaway" viewBox="0 0 800 320" role="img" aria-label={diagrams[stage - 1]}>
+      <defs>
+        <linearGradient id="crossing-sky" x2="0" y2="1">
+          <stop stopColor="#d0e4f3" />
+          <stop offset="1" stopColor="#e7f1f8" />
+        </linearGradient>
+      </defs>
+      <rect width="800" height="105" fill="url(#crossing-sky)" />
+      <rect y="104" width="800" height="14" fill="#54616f" />
+      <path d="M0 111H800" stroke="white" strokeWidth="2" strokeDasharray="18 14" />
+      <rect y="118" width="800" height="202" fill="#aa8865" />
+      <rect y="118" width="800" height="34" fill="#8d6c4d" />
+      <g fill="#806245">
+        <circle cx="120" cy="250" r="9" />
+        <circle cx="330" cy="290" r="8" />
+        <circle cx="520" cy="262" r="7" />
+        <circle cx="640" cy="280" r="12" />
+      </g>
+      <text x="40" y="44">Rig</text>
+      <rect x="40" y="62" width="82" height="36" rx="5" fill="#e5a338" />
+      <path fill="#172533" d="M48 50h38v14H48z M40 98h82v7H40z" />
+      <g stroke="#172533" strokeWidth="2">
+        <circle cx="360" cy="147" r="6" fill="#de4845" />
+        <circle cx="400" cy="140" r="9" fill="#e5a338" />
+        <circle cx="440" cy="150" r="7" fill="#3884bf" />
+      </g>
+      <text x="455" y="144">existing utilities</text>
+      {stage > 1 && (
+        <>
+          <g key={stage} fill="none" stroke="#3b2a19" strokeLinecap="round">
+            {stage === 2 && <path d={route} strokeWidth="3" strokeDasharray="8 9" />}
+            {stage === 3 && <path className="bore-progress" d={route} pathLength="100" strokeWidth="5" />}
+            {stage === 4 && (
+              <>
+                <path d={route} strokeWidth="5" />
+                <path className="bore-progress pullback" d={route} pathLength="100" strokeWidth="26" />
+              </>
+            )}
+            {stage >= 5 && (
+              <>
+                <path d={route} strokeWidth="26" opacity=".35" />
+                <path className={stage === 5 ? "bore-progress pullback" : undefined}
+                  d={route} pathLength="100" stroke="#e5a338" strokeWidth="7" />
+              </>
+            )}
+          </g>
+          <path d="M120 90v18 M690 90v18" stroke="#df4846" strokeWidth="4" />
+          <text x="130" y="84">Entry</text>
+          <text x="690" y="82" textAnchor="middle">Exit</text>
+        </>
+      )}
+      {stage === 6 && (
+        <g>
+          <text x="650" y="40" textAnchor="end">Handed over</text>
+          <circle cx="690" cy="34" r="20" fill="#2c9f5b" />
+          <path d="M680 34l8 8 13-16" stroke="white" strokeWidth="5" fill="none" />
+        </g>
+      )}
+    </svg>
+  );
+}
 
-export default function HddDiagram() {
-  const [stage, setStage] = useState(0);
-  const active = stages[stage];
+export default function HddDiagram({ stages }) {
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [visible, setVisible] = useState(false);
+  const [showComplete, setShowComplete] = useState(false);
+  const panel = useRef(null);
+  const running = visible && playing;
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(panel.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => setIndex((index + 1) % stages.length), 9000);
+    return () => window.clearTimeout(timer);
+  }, [index, running, stages.length]);
+
+  function selectStage(next) {
+    setShowComplete(!playing);
+    setIndex((next + stages.length) % stages.length);
+  }
+
+  function handleKey(event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const next = (index + (event.key === "ArrowRight" ? 1 : -1) + stages.length) % stages.length;
+    selectStage(next);
+    const buttons = event.target.closest(".hdd-steps");
+    if (buttons) buttons.children[next].focus();
+  }
 
   return (
-    <section className="hdd-work" aria-labelledby="hdd-work-title">
-      <h2 id="hdd-work-title">How horizontal directional drilling works</h2>
-      <p>Follow the drill from the entry side of a road crossing to the pipe installation beneath it.</p>
-      <div className="hdd-panel">
-        <div className="hdd-steps" role="group" aria-label="Drilling stage">
-          {stages.map(({ name }, index) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={stage === index}
-              onClick={() => setStage(index)}
-            >
-              {index + 1}. {name}
+    <section className="hdd-work" aria-labelledby="hdd-work-title" id="hdd-crossing">
+      <small>Interactive</small>
+      <h2 id="hdd-work-title">How an HDD crossing is planned and executed</h2>
+      <p>Step through the six stages. Use the buttons, the arrow keys, or let it play.</p>
+      <div className="hdd-panel" ref={panel} onKeyDown={handleKey} data-running={running} data-complete={showComplete}>
+        <div className="hdd-steps" role="group" aria-label="Crossing stages">
+          {stages.map(({ title }, i) => (
+            <button key={title} aria-pressed={index === i} onClick={() => selectStage(i)}>
+              Stage {i + 1}
             </button>
           ))}
         </div>
-        <svg className="hdd-cutaway" viewBox="0 0 780 310" role="img" aria-label={active.legend}>
-          <defs>
-            <marker id="hdd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M0 0 L10 5 L0 10 Z" fill="#ffe0a3" />
-            </marker>
-          </defs>
-          <rect width="780" height="124" fill="#e6edf0" />
-          <path d="M0 124H780V310H0Z" fill="#85634e" />
-          <path d="M0 190Q180 210 390 191T780 187V310H0Z" fill="#6c5040" />
-          <path d="M0 124H780" stroke="#b29774" strokeWidth="6" />
-          <path d="M270 124L299 105H477L512 124Z" fill="#283740" />
-          <path d="M322 114H462" stroke="#fff3d5" strokeWidth="2" strokeDasharray="16 12" />
-          <text x="390" y="86" textAnchor="middle">Road</text>
-          <text x="138" y="29" textAnchor="middle">HDD rig</text>
-          <text x="660" y="81" textAnchor="middle">Exit side</text>
-          <path d="M660 90V117" stroke="#455867" strokeWidth="2" />
-          <g aria-hidden="true">
-            <rect x="37" y="104" width="116" height="17" rx="8" fill="#172533" />
-            <path d="M53 113H138" stroke="#6a7681" strokeWidth="3" strokeDasharray="7 4" />
-            <path d="M48 103V70H99L117 101Z" fill="#e5a338" />
-            <path d="M55 71V53H83L94 71Z" fill="#172533" />
-            <path d="M67 82L151 113" stroke="#172533" strokeWidth="8" strokeLinecap="round" />
-            <path d="M70 79L151 109" stroke="#e5a338" strokeWidth="5" strokeLinecap="round" />
-          </g>
-          {stage === 0 ? (
-            <>
-              <path d={bore} fill="none" stroke="#f2c777" strokeWidth="4" strokeDasharray="8 8" />
-              <path d="M132 124 C190 154 216 252 345 252 H424" fill="none" stroke="#f8de9b" strokeWidth="6" />
-              <path d="M422 244L442 252L422 260Z" fill="#e5a338" />
-              <path d="M349 224H435" stroke="#ffe0a3" strokeWidth="4" markerEnd="url(#hdd-arrow)" />
-            </>
-          ) : (
-            <>
-              <path d={bore} fill="none" stroke="#302a29" strokeWidth={stage === 1 ? 6 : 22} />
-              {stage === 1 && (
-                <path d="M410 252H448 C561 252 594 167 660 124" fill="none" stroke="#302a29" strokeWidth="22" />
-              )}
-              <path d="M132 124 C190 154 216 252 345 252 H410" fill="none" stroke="#f8de9b" strokeWidth="5" />
-              {stage === 2 && (
-                <path d="M420 252H448 C561 252 594 167 660 124 C690 106 723 115 774 115" fill="none" stroke="#97d1dc" strokeWidth="12" />
-              )}
-              <path d="M401 252L428 238V266Z" fill="#e5a338" />
-              <path d="M438 222H348" stroke="#ffe0a3" strokeWidth="4" markerEnd="url(#hdd-arrow)" />
-            </>
-          )}
-        </svg>
-        <div className="hdd-stage-detail">
-          <div className="hdd-caption" aria-live="polite" aria-atomic="true">
-            <h3>{active.name}</h3>
-            <p>{active.description}</p>
+        <Crossing stage={index + 1} />
+        <div className="hdd-caption">
+          <div aria-live={playing ? "off" : "polite"}>
+            <small>Stage {index + 1} of {stages.length}</small>
+            <h3>{stages[index].title}</h3>
+            <p>{stages[index].description}</p>
           </div>
-          <HddRigModel stage={stage} />
+          <div className="hdd-controls">
+            <button onClick={() => selectStage(index - 1)}>Previous</button>
+            <button className="hdd-next" onClick={() => selectStage(index + 1)}>Next stage</button>
+            <button onClick={() => {
+              setShowComplete(false);
+              setPlaying(value => !value);
+            }}>{playing ? "Pause" : "Play"}</button>
+          </div>
         </div>
       </div>
-      <p className="hdd-note">Illustrative cross-section. Bore depth and route depend on site conditions.</p>
     </section>
   );
 }

@@ -74,19 +74,28 @@ const server = createServer((req, res) => {
     await page.getByRole("button", { name: "Previous field photo" }).click();
     await page.getByText("Roadside drilling in Ozar", { exact: true }).waitFor();
     assert.equal(await page.locator(".client-strip img").count(), 5);
-    const diagram = page.getByRole("region", { name: "How horizontal directional drilling works" });
-    assert.equal(await diagram.getByRole("button", { name: "1. Pilot bore" }).getAttribute("aria-pressed"), "true");
-    const reaming = diagram.getByRole("button", { name: "2. Reaming" });
-    await reaming.focus();
-    await page.keyboard.press("Enter");
-    await diagram.getByRole("img", { name: "Reamer moving back toward the rig" }).waitFor();
-    await diagram.getByRole("button", { name: "3. Pipe pullback" }).click();
-    await diagram.getByRole("img", { name: "Pipe following the reamer toward the rig" }).waitFor();
-    await diagram.getByText(/drawing the pipe into the widened bore/).waitFor();
+    const diagram = page.getByRole("region", { name: "How an HDD crossing is planned and executed" });
+    const control = name => diagram.getByRole("button", { name, exact: true });
+    await control("Pause").click();
+    for (let stage = 1; stage <= 6; stage++) {
+      await control("Stage " + stage).click();
+      await diagram.getByText("Stage " + stage + " of 6").waitFor();
+    }
+    await diagram.getByText("Handed over").waitFor();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await control("Stage 1").getAttribute("aria-pressed"), "true");
+    await control("Previous").click();
+    await page.keyboard.press("ArrowLeft");
+    await diagram.getByText("Pull in the pipe or duct").waitFor();
+    await control("Next stage").click();
+    await diagram.getByText("Check and hand over").waitFor();
+    await control("Play").click();
+    await control("Pause").waitFor();
     await page.getByRole("button", { name: "Navigation menu" }).click();
     await page.locator("#navigation").getByRole("link", { name: "Services", exact: true }).click();
     await page.getByRole("link", { name: "Explore HDD services" }).click();
     const stages = page.locator(".hdd-workflow details");
+    await stages.first().waitFor({ state: "visible" });
     assert.equal(await stages.count(), 6);
     assert(await stages.first().locator("p").isVisible());
     await stages.last().locator("summary").focus();
@@ -97,7 +106,7 @@ const server = createServer((req, res) => {
       .locator("main")
       .getByText("Get a Quote", { exact: true })
       .click();
-    assert(await page.locator("[name=pipe_material]").isVisible());
+    await page.locator("[name=pipe_material]").waitFor({ state: "visible" });
     assert.equal(await page.locator("select[name=service]").count(), 0);
     await page.goto(base + "/services");
     assert.equal(await page.locator(".service-card-image").count(), 1);

@@ -145,6 +145,9 @@ function HddServiceCard({ illustrated = false }) {
 }
 
 const fleetPhotos = [
+    ["pheronix-steton.jpg", "Pheronix Steton rig on site"],
+    ["f2-locator.jpg", "Checking the bore path with an F2 locator"],
+    ["drill-tool.jpg", "Close-up of the drilling tool"],
     ["steton-s200-team.webp", "Steton S200 · with the crew"],
     ["roadside-drilling-crew.webp", "Crew at a roadside drilling setup"],
     ["pilot-drill-head.webp", "Pilot drill head at the entry point"],
@@ -162,11 +165,35 @@ const referencePhotos = [
   ["machinery/drilling-fluid-returns.webp", "Drilling fluid at the bore opening"],
 ].map(([file, caption]) => ["/images/" + file, caption, caption]);
 
+function usePhotoSwipe(step) {
+  const start = useRef(null);
+  return {
+    onTouchStart(event) {
+      start.current = event.touches.length === 1 ? event.touches[0] : null;
+    },
+    onTouchEnd(event) {
+      if (!start.current) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - start.current.clientX;
+      const dy = touch.clientY - start.current.clientY;
+      start.current = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        step(dx < 0 ? 1 : -1);
+      }
+    },
+  };
+}
+
 function Equipment({ full = false }) {
   const [selected, choose] = useState(0);
   const dialog = useRef(null);
   const images = full ? [...fleetPhotos, ...referencePhotos] : fleetPhotos.slice(0, 4);
   const [activeSrc, activeCaption, activeAlt] = images[selected];
+  const swipe = usePhotoSwipe(step);
+
+  function step(direction) {
+    choose(current => (current + images.length + direction) % images.length);
+  }
 
   function selectPhoto(index) {
     choose(index);
@@ -222,12 +249,12 @@ function Equipment({ full = false }) {
           {thumbnails(referencePhotos, fleetPhotos.length)}
         </>
       )}
-      <dialog ref={dialog} aria-label="Equipment image gallery">
+      <dialog className="equipment-viewer" ref={dialog} aria-label="Equipment image gallery">
         <button type="button" autoFocus onClick={() => dialog.current.close()}>Close image</button>
-        <img src={activeSrc} alt={activeAlt} loading="lazy" />
+        <img {...swipe} src={activeSrc} alt={activeAlt} loading="lazy" />
         <p aria-live="polite">{activeCaption}</p>
-        <button type="button" onClick={() => choose((selected + images.length - 1) % images.length)}>Previous image</button>
-        <button type="button" onClick={() => choose((selected + 1) % images.length)}>Next image</button>
+        <button type="button" onClick={() => step(-1)}>Previous image</button>
+        <button type="button" onClick={() => step(1)}>Next image</button>
       </dialog>
     </section>
   );
@@ -240,6 +267,119 @@ const projectClients = [
   ["mahavitaran", "Mahavitaran", 384, 167],
   ["onix", "Onix Renewable Limited", 379, 379],
 ];
+
+const siteAlbums = {
+  "Field crews": [
+    ["roadside-team.jpg", "The drilling crew at a roadside entry point"],
+    ["erode-crew.jpg", "Erode, Tamil Nadu · Crew with the rig and locator", "top"],
+    ["rig-team.jpg", "Crew beside the drill rod at the entry point"],
+    ["rain-crew.jpg", "Handling drill rods in wet conditions", "center 65%"],
+    ["rig-support.jpg", "Rig and support tanker inside the marked work area"],
+  ],
+  "Rigs and tooling": [
+    ["pheronix-steton.jpg", "Pheronix’s tracked Steton rig beside the road"],
+    ["f2-locator.jpg", "Checking the bore path with an F2 locator"],
+    ["pipe-preparation.jpg", "Preparing a pipe joint with an angle grinder"],
+    ["drill-tool.jpg", "Drilling tool and rod after contact with the soil", "center 78%"],
+    ["rig-entry.jpg", "Positioning the drill head at ground level"],
+  ],
+  "Evening and night work": [
+    ["pune-roadside.jpg", "Pune, Maharashtra · Roadside setup at dusk", "center 20%"],
+    ["nasiyanur-rig.jpg", "Nasiyanur, Tamil Nadu · Operator at the rig controls"],
+    ["villarasampatti-team.jpg", "Villarasampatti, Tamil Nadu · Evening crew beside the rig"],
+    ["night-setup.jpg", "Work lights and cones along the road shoulder"],
+    ["urban-night.jpg", "Illuminated drill rig on a residential street"],
+  ],
+};
+
+const deliveryPhotos = [
+  ["steton-s200-team.webp", "Steton S200"],
+  ["steton-s200-carriage.webp", "Steton S200 carriage"],
+];
+const roadsidePhotos = [
+  ["roadside-drilling-crew.webp", "Crew at a roadside crossing"],
+  ["pilot-drill-head.webp", "Drill rod at the entry pit"],
+  ["roadside-rig.webp", "Roadside setup in the rain"],
+];
+const zoomlionPhotos = [
+  ["zhd330-rig.webp", "Zoomlion ZHD330 on the flatbed", "center 71%"],
+  ["zhd330-team.webp", "Team with the ZHD330 at delivery", "center 64%"],
+  ["zhd330-transport.webp", "Rig and drill rods on the transport truck", "center 69%"],
+  ["zhd330-portrait.webp", "Beside the ZHD330 crawler tracks", "center 58%"],
+  ["zhd330-rods.webp", "Drill rods secured alongside the rig", "center 78%"],
+  ["zhd330-delivery.webp", "Zoomlion delivery day", "center 64%"],
+  ["zhd330-canopy.webp", "Garlands around the operator’s canopy", "center 68%"],
+];
+const homeAlbums = {
+  "Steton S200": deliveryPhotos,
+  "Zoomlion ZHD330": zoomlionPhotos,
+  "Roadside crossings": roadsidePhotos,
+  ...siteAlbums,
+};
+const homeFilters = {
+  "All photos": Object.keys(homeAlbums),
+  Steton: ["Steton S200"],
+  Zoomlion: ["Zoomlion ZHD330"],
+  "Field work": ["Roadside crossings", ...Object.keys(siteAlbums)],
+};
+
+function SiteGallery({ albums = siteAlbums, filters, title = "Our work on site" }) {
+  const categories = Object.keys(filters ?? albums);
+  const [category, setCategory] = useState(categories[0]);
+  const [viewerAlbum, setViewerAlbum] = useState(Object.keys(albums)[0]);
+  const [index, setIndex] = useState(0);
+  const viewer = useRef(null);
+  const swipe = usePhotoSwipe(step);
+  const photos = albums[viewerAlbum];
+  const [file, caption] = photos[index];
+  const tiles = filters
+    ? filters[category].map(name => {
+        const [cover, , position] = albums[name][0];
+        const label = name === "Evening and night work" ? "Work" : name;
+        return [cover, label, position, name];
+      })
+    : albums[category];
+
+  function step(direction) {
+    setIndex(current => (current + direction + photos.length) % photos.length);
+  }
+
+  return (
+    <div className="site-gallery">
+      <h2>{title}</h2>
+      <div className="album-picker" role="group" aria-label="Photo categories">
+        {categories.map(name => (
+          <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>
+        ))}
+      </div>
+      <div className="site-photos">
+        {tiles.map(([name, description, position, collection], i) => (
+          <button key={name} aria-haspopup="dialog" onClick={() => {
+            setViewerAlbum(collection ?? category);
+            setIndex(collection ? 0 : i);
+            viewer.current.showModal();
+          }}>
+            <img src={fleet + name} alt="" loading="lazy" style={{ objectPosition: position }} />
+            {collection && <strong className="photo-count">{albums[collection].length} photos</strong>}
+            <span>{description}</span>
+          </button>
+        ))}
+      </div>
+      <dialog ref={viewer} aria-label={viewerAlbum} onKeyDown={event => {
+        if (event.key === "ArrowLeft") step(-1);
+        if (event.key === "ArrowRight") step(1);
+      }}>
+        <button className="close-photo" aria-label="Close photo" onClick={() => viewer.current.close()}><X /></button>
+        <img {...swipe} key={file} src={fleet + file} alt={caption} loading="lazy" />
+        <div className="photo-controls">
+          <button aria-label="Previous photo" onClick={() => step(-1)}><ArrowLeft /></button>
+          <span aria-live="polite">{index + 1} / {photos.length} · {caption}</span>
+          <button aria-label="Next photo" onClick={() => step(1)}><ArrowRight /></button>
+        </div>
+      </dialog>
+    </div>
+  );
+}
 
 function Projects() {
   return (
@@ -262,6 +402,7 @@ function Projects() {
           <figcaption>Roadside drilling in Ozar</figcaption>
         </figure>
       </div>
+      <SiteGallery />
       <div className="project-organizations" aria-labelledby="project-clients-title">
         <h2 id="project-clients-title">Our clients</h2>
         <ul className="project-logo-grid">
@@ -303,17 +444,24 @@ function ClientStrip() {
 const heroScenes = [
   ["roadside-drilling-crew.webp", "Roadside drilling in Ozar", "Pheronix crew operating a directional drilling rig beside a road"],
   ["steton-s200-team.webp", "Our team with the Steton S200", "Crew beside a Steton S200 on a transport truck"],
-  ["steton-cab-rig.webp", "Steton rig in transit", "Cab-equipped Steton rig secured on a transport bed"],
+  ["night-setup.jpg", "Roadside work after dark", "Tracked rig under work lights beside traffic cones"],
+  ["pipe-preparation.jpg", "Pipe preparation", "Worker preparing a pipe joint with a grinder"],
+  ["zhd330-rig.webp", "Zoomlion ZHD330 delivery", "Green Zoomlion drilling rig secured to a flatbed"],
+  ["roadside-team.jpg", "Roadside drilling crew", "Crew in reflective vests beside a rig on the road shoulder"],
+  ["pheronix-steton.jpg", "Steton rig on site", "Pheronix tracked drilling rig inside a marked work area"],
+  ["rig-team.jpg", "At the entry point", "Two crew members beside the drill rod and rig"],
+  ["pune-roadside.jpg", "Pune at dusk", "Rig set up beside evening traffic on a wet road in Pune"],
 ];
 
 function FieldHero() {
+  const swipe = usePhotoSwipe(step);
   const [scene, setScene] = useState(0);
   const [file, caption, alt] = heroScenes[scene];
   function step(direction) {
     setScene(current => (current + direction + heroScenes.length) % heroScenes.length);
   }
   return (
-    <section className="field-hero" aria-labelledby="home-title">
+    <section {...swipe} className="field-hero" aria-labelledby="home-title">
       <img className="hero-landscape" key={file} src={fleet + file} alt={alt} fetchPriority="high" />
       <div className="hero-copy">
         <small>Horizontal directional drilling</small>
@@ -338,8 +486,8 @@ function FieldHero() {
 
 const capabilityCards = [
   { title: hddName, href: hddPath, file: "steton-cab-rig.webp", copy: hddDescription, link: "Explore HDD services" },
-  { title: "Our drilling fleet", href: "/equipment", file: "steton-s200-carriage.webp", link: "View equipment" },
-  { title: "Crossings and pipelines", href: "/projects", file: "pilot-drill-head.webp", link: "View projects" },
+  { title: "Our drilling fleet", href: "/equipment", file: "pheronix-steton.jpg", link: "View equipment" },
+  { title: "Crossings and pipelines", href: "/projects", file: "pipe-preparation.jpg", link: "View projects" },
 ];
 
 function CapabilityGrid() {
@@ -480,6 +628,31 @@ function HomeApplications() {
   );
 }
 
+function HomeFaq() {
+  return (
+    <section className="home-faq" id="faq">
+      <small>FAQ</small>
+      <h2>Common questions</h2>
+      <details open>
+        <summary>What is horizontal directional drilling?</summary>
+        <p>Horizontal directional drilling (HDD) is a trenchless way to install pipes and ducts. We drill a pilot bore along a planned path, widen it, then pull the pipe or duct through.</p>
+      </details>
+      <details open>
+        <summary>When is HDD used instead of open-cut trenching?</summary>
+        <p>HDD is often used where digging a trench would disrupt a road, railway or other crossing. Ground conditions, access and the proposed route help determine whether HDD is suitable.</p>
+      </details>
+      <details open>
+        <summary>What should I send to get a quote?</summary>
+        <p>Send the site location, crossing type, approximate length, and pipe or duct material and diameter. Describe access on both sides and include any drawings or utility records you have.</p>
+      </details>
+      <details open>
+        <summary>Who do you work with?</summary>
+        <p>Our clients include Torrent Power, MNGL, MAHATRANSCO, Mahavitaran, Onix Renewable Limited, HPCL and Mass Construction, along with other local companies.</p>
+      </details>
+    </section>
+  );
+}
+
 function HomeQuoteGuide() {
   return (
     <section className="split quote-guide">
@@ -518,14 +691,18 @@ function Home() {
         <CapabilityGrid />
       </section>
       <HomeApplications />
-      <HddDiagram />
+      <HddDiagram stages={hddStages} />
+      <section className="home-gallery" id="gallery">
+        <small>Gallery</small>
+        <SiteGallery albums={homeAlbums} filters={homeFilters} title="From delivery to the roadside" />
+      </section>
       <section className="split tinted">
         <img
-          src={fleet + "steton-s200-team.webp"}
+          src={fleet + "rig-team.jpg"}
           loading="lazy"
-          width="1169"
-          height="854"
-          alt="Team members standing beside a Steton S200 directional drilling rig"
+          width="1600"
+          height="900"
+          alt="Two Pheronix crew members standing beside the drill rod and rig"
         />
         <div>
           <small>About Pheronix</small>
@@ -567,6 +744,7 @@ function Home() {
           ))}
         </ul>
       </section>
+      <HomeFaq />
       <HomeQuoteGuide />
       <CTA />
     </>
@@ -695,8 +873,8 @@ function Page() {
                 </Button>
               </div>
               <figure className="service-photo">
-                  <img src={fleet + "steton-cab-rig.webp"} width="1170" height="1009" alt="Tracked Steton directional drilling rig on a transport bed" />
-                  <figcaption>The tracked rig drives the drill rods and pulls back the reamer and pipe.</figcaption>
+                  <img src={fleet + "f2-locator.jpg"} width="1599" height="899" alt="Crew member checking an F2 locator by the roadside" />
+                  <figcaption>The crew uses a surface locator to track the drill head during the pilot bore.</figcaption>
                 </figure>
             </div>
             <HddWorkflow />
