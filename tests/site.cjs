@@ -70,7 +70,7 @@ const server = createServer((req, res) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(base);
     await page.getByRole("button", { name: "Next field photo" }).click();
-    await page.getByText("XCMG XZ320E in the field", { exact: true }).waitFor();
+    await page.getByText("Our team with the Steton S200", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Previous field photo" }).click();
     await page.getByText("Roadside drilling in Ozar", { exact: true }).waitFor();
     assert.equal(await page.locator(".client-strip img").count(), 5);

@@ -145,27 +145,19 @@ function HddServiceCard({ illustrated = false }) {
 }
 
 const fleetPhotos = [
-    ["xcmg-xz320e-front.webp", "XCMG XZ320E · front view"],
     ["steton-s200-team.webp", "Steton S200 · with the crew"],
-    ["xcmg-xz320e-carriage.webp", "XCMG XZ320E · drill carriage"],
     ["steton-cab-rig.webp", "All Latest Machinery imported internationally", "Steton HDD rig secured to a transport bed between shipping containers"],
     ["roadside-drilling-crew.webp", "Crew at a roadside drilling setup"],
     ["pilot-drill-head.webp", "Pilot drill head at the entry point"],
     ["roadside-rig.webp", "HDD rig at a roadside work site"],
     ["steton-s200-carriage.webp", "Steton S200 · carriage detail"],
-    ["tracked-rig-mobilisation.webp", "Tracked HDD rig during mobilisation"],
-    ["xcmg-xz320e-side.webp", "XCMG XZ320E · side panel"],
-    ["rig-operator-platform.webp", "HDD rig · operator platform"],
 ].map(([file, caption, alt = caption]) => [fleet + file, caption, alt]);
 
 const referencePhotos = [
-  ["machinery/xcmg-tracked-rig.webp", "Tracked XCMG rig"],
-  ["field/xz200-rig.webp", "XCMG XZ200 rig"],
   ["machinery/s280-rig.webp", "Steton S280 HDD rig"],
   ["machinery/steton-s600a.webp", "Steton S600A HDD rig"],
   ["machinery/steton-s800.webp", "Steton S800 HDD rig"],
   ["machinery/large-drilling-rig.webp", "HDD rig with raised drill frame"],
-  ["machinery/compact-drilling-rig.webp", "Compact tracked HDD rig"],
   ["machinery/ditch-witch-rig.webp", "Ditch Witch drilling rig"],
   ["field/drilling-rig.webp", "Directional drilling rig at an entry pit"],
   ["field/entry-pit.webp", "Drill rod and entry pit"],
@@ -210,7 +202,7 @@ function Equipment({ full = false }) {
         <div>
           <h2>Machinery in the field</h2>
           <p>
-            Browse our XCMG and Steton rigs, drill components and roadside
+            Browse our Steton rigs, drill components and roadside
             setups. Select any photo to see it up close.
           </p>
           <Button href={full ? "/contact?type=Equipment%20Enquiry" : "/equipment"}>
@@ -314,7 +306,7 @@ function ClientStrip() {
 
 const heroScenes = [
   ["roadside-drilling-crew.webp", "Roadside drilling in Ozar", "Pheronix crew operating a directional drilling rig beside a road"],
-  ["xcmg-xz320e-front.webp", "XCMG XZ320E in the field", "Front view of the tracked XCMG rig and drill carriage"],
+  ["steton-s200-team.webp", "Our team with the Steton S200", "Crew beside a Steton S200 on a transport truck"],
   ["steton-cab-rig.webp", "Steton rig in transit", "Cab-equipped Steton rig secured on a transport bed"],
 ];
 
@@ -350,7 +342,7 @@ function FieldHero() {
 
 const capabilityCards = [
   { title: hddName, href: hddPath, file: "steton-cab-rig.webp", copy: hddDescription, link: "Explore HDD services" },
-  { title: "Our drilling fleet", href: "/equipment", file: "xcmg-xz320e-carriage.webp", link: "View equipment" },
+  { title: "Our drilling fleet", href: "/equipment", file: "steton-s200-carriage.webp", link: "View equipment" },
   { title: "Crossings and pipelines", href: "/projects", file: "pilot-drill-head.webp", link: "View projects" },
 ];
 
@@ -411,7 +403,7 @@ const fieldSlides = [
   { file: "roadside-drilling-crew.webp", alt: "Pheronix crew working beside a tracked rig and roadside entry point", caption: "Crew at a roadside drilling setup" },
   { file: "roadside-rig.webp", alt: "Tracked rig positioned beside traffic cones on a wet roadside", caption: "Rig positioned along a roadside" },
   { file: "pilot-drill-head.webp", alt: "Pilot drill head and drill rod extending from a rig to the ground", caption: "Pilot drill head at the entry point" },
-  { file: "tracked-rig-mobilisation.webp", alt: "Tracked HDD machine on a transport bed beside an earth ramp", caption: "Tracked rig during mobilisation" },
+  { file: "steton-s200-carriage.webp", alt: "Steton S200 drill carriage secured on a truck", caption: "Steton S200 drill carriage" },
 ];
 
 function FieldPhotoGallery() {
@@ -707,7 +699,7 @@ function Page() {
                 </Button>
               </div>
               <figure className="service-photo">
-                  <img src={fleet + "xcmg-xz320e-front.webp"} width="1170" height="1110" alt="Front view of a yellow XCMG XZ320E tracked directional drilling rig" />
+                  <img src={fleet + "steton-cab-rig.webp"} width="1170" height="1009" alt="Tracked Steton directional drilling rig on a transport bed" />
                   <figcaption>The tracked rig drives the drill rods and pulls back the reamer and pipe.</figcaption>
                 </figure>
             </div>
