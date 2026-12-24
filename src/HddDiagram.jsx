@@ -20,25 +20,44 @@ function Crossing({ stage }) {
         </linearGradient>
       </defs>
       <rect width="800" height="105" fill="url(#crossing-sky)" />
-      <rect y="104" width="800" height="14" fill="#54616f" />
-      <path d="M0 111H800" stroke="white" strokeWidth="2" strokeDasharray="18 14" />
-      <rect y="118" width="800" height="202" fill="#aa8865" />
-      <rect y="118" width="800" height="34" fill="#8d6c4d" />
-      <g fill="#806245">
-        <circle cx="120" cy="250" r="9" />
-        <circle cx="330" cy="290" r="8" />
-        <circle cx="520" cy="262" r="7" />
-        <circle cx="640" cy="280" r="12" />
+      <path fill="#bdd1d8" d="M190 105V70H230V60H262V95H280V81H315V105ZM500 105V78H528V48H570V105ZM727 105V56H765V80H800V105Z" />
+      <rect y="104" width="800" height="216" fill="#d6b489" />
+      <path fill="#bc9368" d="M0 174Q138 142 297 184T604 180T800 160V320H0Z" />
+      <path fill="#a98059" d="M0 255Q144 209 296 265T648 244T800 242V320H0Z" />
+      <path fill="#956e4f" d="M0 287Q149 255 304 296T644 286T800 274V320H0Z" />
+      <rect y="104" width="800" height="9" fill="#777769" />
+      <rect x="226" y="103" width="366" height="17" fill="#4c5966" />
+      <path d="M233 111H585" stroke="white" strokeWidth="2" strokeDasharray="17 13" />
+      <g fill="#384857">
+        <path d="M367 96V84L385 81L399 67H427L443 80L457 84V96Z" />
+        <path d="M391 80L401 70H410V80ZM414 70H425L437 80H414Z" fill="#e7f1f8" />
+        {[385,440].map(x => <circle key={x} cx={x} cy="96" r="7" stroke="#202e39" strokeWidth="4" fill="#98a9b5" />)}
       </g>
-      <text x="40" y="44">Rig</text>
-      <rect x="40" y="62" width="82" height="36" rx="5" fill="#e5a338" />
-      <path fill="#172533" d="M48 50h38v14H48z M40 98h82v7H40z" />
+      <text x="62" y="30" textAnchor="middle">Rig</text>
+      <g fill="#172533">
+        <rect x="14" y="89" width="87" height="15" rx="7" />
+        {[24,41,58,75,92].map(x => <circle key={x} cx={x} cy="96.5" r="4.8" fill="#687988" />)}
+        <path d="M11 87V67H15V46H12V40H53V45H49V67H64L89 84V90H11Z" />
+        <path fill="#ffc347" d="M9 39H54V45H9ZM10 65H65L80 85H10Z" />
+        <path fill="#9fb8c6" d="M19 46H45V64H19Z" />
+        <path d="M25 71V80M30 71V80M35 71V80" stroke="#172533" strokeWidth="2" />
+        <path d="M61 50L112 94" stroke="#172533" strokeWidth="12" />
+        <path d="M67 55L120 108" stroke="#495663" strokeWidth="4" />
+        <path d="M55 42L79 61L70 72L48 54Z" fill="#eba22b" />
+      </g>
       <g stroke="#172533" strokeWidth="2">
         <circle cx="360" cy="147" r="6" fill="#de4845" />
         <circle cx="400" cy="140" r="9" fill="#e5a338" />
         <circle cx="440" cy="150" r="7" fill="#3884bf" />
       </g>
-      <text x="455" y="144">existing utilities</text>
+      <text x="400" y="190" textAnchor="middle">Existing utilities</text>
+      {stage >= 3 && stage <= 5 && (
+        <g>
+          <text x="405" y="289" textAnchor="middle">{["Pilot bore", "Reaming", "Pullback"][stage - 3]}</text>
+          <path transform={stage === 3 ? "translate(487 282)" : "translate(323 282) scale(-1 1)"}
+            d="M0 0H68M58 -7L68 0L58 7" stroke="#172533" strokeWidth="3" fill="none" />
+        </g>
+      )}
       {stage > 1 && (
         <>
           <g key={stage} fill="none" stroke="#3b2a19" strokeLinecap="round">
@@ -59,7 +78,7 @@ function Crossing({ stage }) {
             )}
           </g>
           <path d="M120 90v18 M690 90v18" stroke="#df4846" strokeWidth="4" />
-          <text x="130" y="84">Entry</text>
+          <text x="136" y="84">Entry</text>
           <text x="690" y="82" textAnchor="middle">Exit</text>
         </>
       )}
@@ -112,7 +131,7 @@ export default function HddDiagram({ stages }) {
     <section className="hdd-work" aria-labelledby="hdd-work-title" id="hdd-crossing">
       <small>Interactive</small>
       <h2 id="hdd-work-title">How an HDD crossing is planned and executed</h2>
-      <p>Step through the six stages. Use the buttons, the arrow keys, or let it play.</p>
+
       <div className="hdd-panel" ref={panel} onKeyDown={handleKey} data-running={running} data-complete={showComplete}>
         <div className="hdd-steps" role="group" aria-label="Crossing stages">
           {stages.map(({ title }, i) => (
@@ -121,7 +140,14 @@ export default function HddDiagram({ stages }) {
             </button>
           ))}
         </div>
-        <Crossing stage={index + 1} />
+        <div className="crossing-media">
+          <Crossing stage={index + 1} />
+          <figure>
+            <img src={"/images/field/" + stages[index].photo + ".webp"} alt={stages[index].caption}
+              loading="lazy" style={{ objectPosition: stages[index].position }} />
+            <figcaption>{stages[index].caption}</figcaption>
+          </figure>
+        </div>
         <div className="hdd-caption">
           <div aria-live={playing ? "off" : "polite"}>
             <small>Stage {index + 1} of {stages.length}</small>

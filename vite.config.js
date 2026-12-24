@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { companyName, businessEmail, office, phones } from "./src/company.js";
-const origin = "https://pheronix-website-rgmp.vercel.app";
+const origin = "https://pheronix-hdd-website.vercel.app";
 const pages = {
   "/": [
     "Horizontal Directional Drilling and Underground Utilities",
@@ -17,11 +17,11 @@ const pages = {
   ],
   "/services/horizontal-directional-drilling": [
     "Horizontal Directional Drilling",
-    "Discuss pipeline, duct and cable installation beneath roads and utility crossings with Pheronix.",
+    "Explore Pheronix HDD services for road and rail crossings, from pilot drilling and air hammer work in rock to pipe pullback.",
   ],
   "/equipment": [
     "Machinery and Equipment",
-    "Explore directional drilling machinery and tooling and enquire about equipment for your scope.",
+    "See the Pheronix drilling fleet, including the 45-ton GD450-LS, Zoomlion ZHD330 and Steton rigs.",
   ],
   "/projects": [
     "Project References",

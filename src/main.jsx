@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, HardHat, Menu, Radio, Route, Users, X } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import Enquiry from "./Enquiry";
 import { companyName, businessEmail as recipient, officeAddress, officeDirections, phones, hddName, hddPath } from "./company";
 import HddDiagram from "./HddDiagram";
+import HddService, { hddStages } from "./HddService";
 import SpotlightCard from "./components/spotlight/SpotlightCard";
 import "./styles.css";
 
 const logo = "/images/branding/pheronix-logo.svg";
 const logoMark = "/images/branding/pheronix-mark.svg";
 const fleet = "/images/fleet/";
+const field = name => "/images/field/" + name + ".webp";
+const photoSrc = file => file.startsWith("/") ? file : fleet + file;
 const profile = Object.values(
   import.meta.glob("./assets/Pheronix-Infrastructure.pdf", {
     eager: true,
@@ -41,7 +44,7 @@ const legacy = {
 if (location.pathname === "/" && legacy[location.hash.slice(1)])
   location.replace(legacy[location.hash.slice(1)] + location.search);
 const path = location.pathname.replace(/\/$/, "") || "/";
-const hddDescription = "Trenchless installation for gas and water pipelines and utility ducts at road and other crossings.";
+const hddDescription = "Trenchless crossings for gas, water and utility networks.";
 const links = Object.entries(routes).slice(0, 6);
 function Button({ href, children, secondary = false }) {
   return (
@@ -97,7 +100,7 @@ function Header() {
       </button>
       <nav id="navigation" className={open ? "open" : ""}>
         {links.map(([url, title]) => (
-          <a key={url} aria-current={path === url ? "page" : undefined} href={url}>
+          <a key={url} aria-current={path === url || (path === hddPath && url === "/services") ? "page" : undefined} href={url}>
             {title}
           </a>
         ))}
@@ -118,33 +121,12 @@ function HddRigIcon() {
   );
 }
 
-function HddServiceCard({ illustrated = false }) {
-  const Heading = illustrated ? "h2" : "h3";
-  return (
-    <div className={illustrated ? "cards hdd-service-card" : "cards hdd-home-card"}>
-      <article>
-        <figure className="hdd-service-photo">
-          <img
-            className="service-card-image"
-            src={fleet + (illustrated ? "roadside-drilling-crew.webp" : "steton-cab-rig.webp")}
-            alt={illustrated ? "Pheronix crew beside a directional drilling rig at a roadside work site" : "Tracked Steton directional drilling rig secured to a transport bed"}
-            width={1170}
-            height={illustrated ? 698 : 1009}
-            loading="lazy"
-          />
-        </figure>
-        <div className="service-card-copy">
-          <HddRigIcon />
-          <Heading>{hddName}</Heading>
-          <p>{hddDescription}</p>
-          <a href={hddPath}>Explore HDD services</a>
-        </div>
-      </article>
-    </div>
-  );
-}
-
 const fleetPhotos = [
+    [field("gd450-ls"), "GD450-LS · 45-ton HDD rig"],
+    ["zhd330-rig.webp", "Zoomlion ZHD330"],
+    [field("steton-s350"), "Steton S350 at a city crossing"],
+    [field("steton-s200"), "Steton S200 on site"],
+    [field("gd450-dusk"), "GD450-LS carriage at dusk"],
     ["pheronix-steton.jpg", "Pheronix Steton rig on site"],
     ["f2-locator.jpg", "Checking the bore path with an F2 locator"],
     ["drill-tool.jpg", "Close-up of the drilling tool"],
@@ -153,9 +135,14 @@ const fleetPhotos = [
     ["pilot-drill-head.webp", "Pilot drill head at the entry point"],
     ["roadside-rig.webp", "HDD rig at a roadside work site"],
     ["steton-s200-carriage.webp", "Steton S200 · carriage detail"],
-].map(([file, caption]) => [fleet + file, caption, caption]);
+].map(([file, caption]) => [photoSrc(file), caption, caption]);
 
 const referencePhotos = [
+  ["field/rock-reamer.webp", "Roller-cone rock reamer"],
+  ["field/rod-clamp.webp", "Drill rod in the rig clamps"],
+  ["field/mesh-grips.webp", "Mesh grips for a bundled pullback"],
+  ["field/pull-swivel.webp", "Swivel and shackle at the pit"],
+  ["field/pilot-blade.webp", "Pilot blade and drill rods"],
   ["machinery/s280-rig.webp", "Steton S280 HDD rig"],
   ["machinery/steton-s600a.webp", "Steton S600A HDD rig"],
   ["field/drilling-rig.webp", "Directional drilling rig at an entry pit"],
@@ -223,11 +210,10 @@ function Equipment({ full = false }) {
     <section className={full ? "equipment-gallery" : undefined}>
       <div className={full ? "equipment-gallery-intro" : "split"}>
         <div>
-          <h2>Machinery in the field</h2>
+          <h2>Our drilling fleet</h2>
           <p>
-            Browse our Steton rigs, drill components and roadside
-            setups. Select any photo to see it up close.
-          </p>
+            Steton S200 and S350, Zoomlion ZHD330 and the 45-ton GD450-LS.
+                    </p>
           <Button href={full ? "/contact?type=Equipment%20Enquiry" : "/equipment"}>
             {full ? "Enquire about equipment" : "Explore Our Equipment"}
           </Button>
@@ -244,7 +230,20 @@ function Equipment({ full = false }) {
       </div>
       {full && (
         <>
-          {thumbnails(fleetPhotos)}
+          <div className="fleet-feature">
+            <button type="button" aria-haspopup="dialog" aria-label="View the GD450-LS rig" onClick={() => selectPhoto(0)}>
+              <img src={field("gd450-ls")} alt="GD450-LS rig with drill rods laid out alongside the tracks" />
+            </button>
+            <div>
+              <small className="technical-label">Fleet addition</small>
+              <h2>GD450-LS</h2>
+              <strong>45-ton HDD rig</strong>
+              <p>We match the rig to the crossing length, pipe diameter, ground conditions and available space.</p>
+              <a href={hddPath + "#air-hammer"}>Air hammer drilling in rock <ArrowUpRight size={16} /></a>
+            </div>
+          </div>
+          <h2>Rigs and field equipment</h2>
+          {thumbnails(fleetPhotos.slice(1), 1)}
           <h2>Equipment and tooling references</h2>
           {thumbnails(referencePhotos, fleetPhotos.length)}
         </>
@@ -283,7 +282,7 @@ const siteAlbums = {
     ["drill-tool.jpg", "Drilling tool and rod after contact with the soil", "center 78%"],
     ["rig-entry.jpg", "Positioning the drill head at ground level"],
   ],
-  "Evening and night work": [
+  Work: [
     ["pune-roadside.jpg", "Pune, Maharashtra · Roadside setup at dusk", "center 20%"],
     ["nasiyanur-rig.jpg", "Nasiyanur, Tamil Nadu · Operator at the rig controls"],
     ["villarasampatti-team.jpg", "Villarasampatti, Tamil Nadu · Evening crew beside the rig"],
@@ -310,20 +309,67 @@ const zoomlionPhotos = [
   ["zhd330-delivery.webp", "Zoomlion delivery day", "center 64%"],
   ["zhd330-canopy.webp", "Garlands around the operator’s canopy", "center 68%"],
 ];
-const homeAlbums = {
-  "Steton S200": deliveryPhotos,
+const machineAlbums = {
+  "Steton rigs": [
+    ...deliveryPhotos,
+    [field("steton-s200"), "Steton S200 crawler and carriage"],
+    [field("steton-s350"), "Steton S350 along a city street"],
+  ],
   "Zoomlion ZHD330": zoomlionPhotos,
-  "Roadside crossings": roadsidePhotos,
-  ...siteAlbums,
+  "GD450-LS · 45 ton": [
+    [field("gd450-ls"), "GD450-LS with drill rods staged beside the rig", "60% center"],
+    [field("gd450-dusk"), "Drill carriage at dusk"],
+    [field("gd450-rain"), "Boom extended over the drill string in wet conditions"],
+    [field("barrel-reamer"), "Barrel reamer at the front of the rig"],
+  ],
 };
+const fieldAlbums = {
+  "Roadside crossings": [
+    ...roadsidePhotos,
+    [field("water-tanker"), "Rig and water tanker beside the road"],
+    [field("highway-rig"), "Tracked rig and support truck on the shoulder"],
+    [field("kerbside"), "Kerbside setup with traffic cones"],
+    [field("narrow-entry"), "Drill rod entering a narrow roadside pit", "center 35%"],
+  ],
+  "Pilot drilling": [
+    [field("roadside-entry"), "Drill rod aligned with the entry point", "center 44%"],
+    [field("pilot-blade"), "Pilot blade and spare rods beside the rig"],
+    [field("rod-clamp"), "Drill rod held in the clamps"],
+    [field("exposed-rod"), "Drill string visible below the pavement"],
+    [field("pit-rod"), "Rod and yellow pipe alongside the site fence"],
+    [field("bore-exit"), "Drill assembly emerging through the road surface"],
+  ],
+  "Pipe pullback": [
+    [field("pipe-bundle"), "Blue-striped pipes connected to the pulling assembly"],
+    [field("mesh-grips"), "Mesh grips secured around a bundle of pipes"],
+    [field("pull-swivel"), "Shackle and swivel connection"],
+    [field("bore-mouth"), "Pulling assembly at the bore opening"],
+    [field("pipe-conduit"), "Black pipe and orange conduit in the pit"],
+    [field("yellow-pipe"), "Pulling head on a yellow pipe"],
+  ],
+  "Field crews": [
+    ...siteAlbums["Field crews"],
+    [field("roadside-crew"), "Crew handling a drill rod beside the road"],
+    [field("operator"), "Operator at the rig controls beside passing traffic"],
+    [field("tree-line"), "Drilling crew working under the trees"],
+  ],
+  "Rigs and tooling": [
+    [field("reamer-inspection"), "Checking the cutters on a roller-cone reamer"],
+    [field("rock-reamer"), "Blue rock reamer with studded rollers"],
+    ...siteAlbums["Rigs and tooling"],
+  ],
+  Work: siteAlbums.Work,
+};
+const homeAlbums = { ...machineAlbums, ...fieldAlbums };
 const homeFilters = {
   "All photos": Object.keys(homeAlbums),
-  Steton: ["Steton S200"],
+  Steton: ["Steton rigs"],
   Zoomlion: ["Zoomlion ZHD330"],
-  "Field work": ["Roadside crossings", ...Object.keys(siteAlbums)],
+  "GD450-LS": ["GD450-LS · 45 ton"],
+  "Field work": Object.keys(fieldAlbums),
 };
 
-function SiteGallery({ albums = siteAlbums, filters, title = "Our work on site" }) {
+function SiteGallery({ albums = fieldAlbums, filters, title = "Our work on site" }) {
   const categories = Object.keys(filters ?? albums);
   const [category, setCategory] = useState(categories[0]);
   const [viewerAlbum, setViewerAlbum] = useState(Object.keys(albums)[0]);
@@ -335,8 +381,7 @@ function SiteGallery({ albums = siteAlbums, filters, title = "Our work on site" 
   const tiles = filters
     ? filters[category].map(name => {
         const [cover, , position] = albums[name][0];
-        const label = name === "Evening and night work" ? "Work" : name;
-        return [cover, label, position, name];
+        return [cover, name, position, name];
       })
     : albums[category];
 
@@ -359,7 +404,7 @@ function SiteGallery({ albums = siteAlbums, filters, title = "Our work on site" 
             setIndex(collection ? 0 : i);
             viewer.current.showModal();
           }}>
-            <img src={fleet + name} alt="" loading="lazy" style={{ objectPosition: position }} />
+            <img src={photoSrc(name)} alt="" loading="lazy" style={{ objectPosition: position }} />
             {collection && <strong className="photo-count">{albums[collection].length} photos</strong>}
             <span>{description}</span>
           </button>
@@ -370,7 +415,7 @@ function SiteGallery({ albums = siteAlbums, filters, title = "Our work on site" 
         if (event.key === "ArrowRight") step(1);
       }}>
         <button className="close-photo" aria-label="Close photo" onClick={() => viewer.current.close()}><X /></button>
-        <img {...swipe} key={file} src={fleet + file} alt={caption} loading="lazy" />
+        <img {...swipe} key={file} src={photoSrc(file)} alt={caption} loading="lazy" />
         <div className="photo-controls">
           <button aria-label="Previous photo" onClick={() => step(-1)}><ArrowLeft /></button>
           <span aria-live="polite">{index + 1} / {photos.length} · {caption}</span>
@@ -388,11 +433,7 @@ function Projects() {
         <div className="project-narrative">
         <h2>HDD project experience</h2>
         <p>
-          We work with local companies on horizontal directional drilling projects,
-          including railway and road crossings, pipeline installations, and
-          underground utility routes. We plan each bore
-          around the site conditions, available access, and the pipe or duct
-          being installed.
+          Our crews install pipelines and utility ducts under roads and railways. See how they set up, drill and pull pipe through each crossing.
         </p>
         <a href="/contact?type=General%20Business%20Enquiry">Discuss a similar crossing <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
@@ -412,7 +453,7 @@ function Projects() {
             </li>
           ))}
         </ul>
-        <p className="project-client-note">and many more</p>
+
       </div>
       <div className="project-reference-request">
         <p>
@@ -444,6 +485,8 @@ function ClientStrip() {
 const heroScenes = [
   ["roadside-drilling-crew.webp", "Roadside drilling in Ozar", "Pheronix crew operating a directional drilling rig beside a road"],
   ["steton-s200-team.webp", "Our team with the Steton S200", "Crew beside a Steton S200 on a transport truck"],
+  [field("gd450-ls"), "GD450-LS · 45-ton rig", "GD450-LS with drill rods beside the tracks"],
+  [field("steton-s200"), "Steton S200 on site", "Steton S200 carriage and hydraulic lines"],
   ["night-setup.jpg", "Roadside work after dark", "Tracked rig under work lights beside traffic cones"],
   ["pipe-preparation.jpg", "Pipe preparation", "Worker preparing a pipe joint with a grinder"],
   ["zhd330-rig.webp", "Zoomlion ZHD330 delivery", "Green Zoomlion drilling rig secured to a flatbed"],
@@ -462,11 +505,11 @@ function FieldHero() {
   }
   return (
     <section {...swipe} className="field-hero" aria-labelledby="home-title">
-      <img className="hero-landscape" key={file} src={fleet + file} alt={alt} fetchPriority="high" />
+      <img className="hero-landscape" key={file} src={photoSrc(file)} alt={alt} fetchPriority="high" />
       <div className="hero-copy">
         <small>Horizontal directional drilling</small>
         <h1 id="home-title">Building<br />Infrastructure.<br /><em>Beyond the Surface.</em></h1>
-        <p>Specialized horizontal directional drilling and underground infrastructure solutions for energy and utility networks.</p>
+        <p>We install pipelines and utility ducts beneath roads and railways using horizontal directional drilling.</p>
         <div className="hero-actions">
           <Button href="/projects">Explore Our Projects</Button>
           <Button secondary href="/quote">Get a Quote</Button>
@@ -486,8 +529,8 @@ function FieldHero() {
 
 const capabilityCards = [
   { title: hddName, href: hddPath, file: "steton-cab-rig.webp", copy: hddDescription, link: "Explore HDD services" },
-  { title: "Our drilling fleet", href: "/equipment", file: "pheronix-steton.jpg", link: "View equipment" },
-  { title: "Crossings and pipelines", href: "/projects", file: "pipe-preparation.jpg", link: "View projects" },
+  { title: "Our drilling fleet", href: "/equipment", file: field("gd450-ls"), link: "View equipment" },
+  { title: "Crossings and pipelines", href: "/projects", file: field("pipe-bundle"), link: "View projects" },
 ];
 
 function CapabilityGrid() {
@@ -495,7 +538,7 @@ function CapabilityGrid() {
     <div className="capability-grid">
       {capabilityCards.map(({ title, href, file, copy, link }) => (
         <SpotlightCard key={href} className="capability-tile" spotlightColor="#ffcf73" proximity={0} flare={false}>
-          <img className="tile-image" src={fleet + file} alt="" loading="lazy" />
+          <img className="tile-image" src={photoSrc(file)} alt="" loading="lazy" />
           <div className="tile-copy">
             {copy && <HddRigIcon />}
             <h3>{title}</h3>
@@ -524,10 +567,7 @@ function OfficeContact() {
 function About() {
   return (
     <p>
-      Pheronix brings operational experience dating back to 2012 to horizontal
-      directional drilling and trenchless utility installation. Our focus is on
-      planning the installation, coordinating field teams and delivering the
-      agreed scope.
+      Our team brings drilling experience dating back to 2012. Operators and tracking crews work together to guide each bore around existing utilities and bring the pipe through to the entry point.
     </p>
   );
 }
@@ -545,6 +585,8 @@ function CTA() {
 }
 const fieldSlides = [
   { file: "roadside-drilling-crew.webp", alt: "Pheronix crew working beside a tracked rig and roadside entry point", caption: "Crew at a roadside drilling setup" },
+  { file: field("water-tanker"), alt: "A drill rig and water tanker parked along a road", caption: "Water supply at the entry point" },
+  { file: field("mesh-grips"), alt: "Steel mesh grips joined at a swivel", caption: "Preparing a bundle for pullback" },
   { file: "roadside-rig.webp", alt: "Tracked rig positioned beside traffic cones on a wet roadside", caption: "Rig positioned along a roadside" },
   { file: "pilot-drill-head.webp", alt: "Pilot drill head and drill rod extending from a rig to the ground", caption: "Pilot drill head at the entry point" },
   { file: "steton-s200-carriage.webp", alt: "Steton S200 drill carriage secured on a truck", caption: "Steton S200 drill carriage" },
@@ -587,7 +629,7 @@ function FieldPhotoGallery() {
               tabIndex={-1}
               aria-label={"Advance gallery from " + alt}
             >
-              <img src={fleet + file} alt={alt} loading="lazy" draggable="false" />
+              <img src={photoSrc(file)} alt={alt} loading="lazy" draggable="false" />
             </button>
             <figcaption>{caption}</figcaption>
           </figure>
@@ -603,11 +645,6 @@ function HomeApplications() {
       <FieldPhotoGallery />
       <div>
         <h2>Where directional drilling fits</h2>
-        <p>
-          We plan the drill path around existing utilities and available site
-          access. Our crew guides the pilot bore, enlarges it, and pulls the
-          pipe or duct through the crossing.
-        </p>
         <dl className="application-list">
           <div>
             <dt>Highway and road crossings</dt>
@@ -633,41 +670,22 @@ function HomeFaq() {
     <section className="home-faq" id="faq">
       <small>FAQ</small>
       <h2>Common questions</h2>
-      <details open>
+      <details>
         <summary>What is horizontal directional drilling?</summary>
         <p>Horizontal directional drilling (HDD) is a trenchless way to install pipes and ducts. We drill a pilot bore along a planned path, widen it, then pull the pipe or duct through.</p>
       </details>
-      <details open>
+      <details>
         <summary>When is HDD used instead of open-cut trenching?</summary>
         <p>HDD is often used where digging a trench would disrupt a road, railway or other crossing. Ground conditions, access and the proposed route help determine whether HDD is suitable.</p>
       </details>
-      <details open>
+      <details>
         <summary>What should I send to get a quote?</summary>
         <p>Send the site location, crossing type, approximate length, and pipe or duct material and diameter. Describe access on both sides and include any drawings or utility records you have.</p>
       </details>
-      <details open>
+      <details>
         <summary>Who do you work with?</summary>
         <p>Our clients include Torrent Power, MNGL, MAHATRANSCO, Mahavitaran, Onix Renewable Limited, HPCL and Mass Construction, along with other local companies.</p>
       </details>
-    </section>
-  );
-}
-
-function HomeQuoteGuide() {
-  return (
-    <section className="split quote-guide">
-      <div>
-        <h2>Planning a crossing?</h2>
-        <p>Share what you know about the route and schedule so our team can review the scope.</p>
-        <Button href="/quote">
-          Request an HDD quote
-        </Button>
-      </div>
-      <ul className="quote-checklist">
-        <li><strong>Site location and crossing type.</strong> Include the road or utility route and any known access restrictions.</li>
-        <li><strong>Pipe and route details.</strong> Add the estimated crossing length, pipe diameter and material if available.</li>
-        <li><strong>Project schedule.</strong> Share the expected start date and any constraints that affect when work can begin.</li>
-      </ul>
     </section>
   );
 }
@@ -694,7 +712,7 @@ function Home() {
       <HddDiagram stages={hddStages} />
       <section className="home-gallery" id="gallery">
         <small>Gallery</small>
-        <SiteGallery albums={homeAlbums} filters={homeFilters} title="From delivery to the roadside" />
+        <SiteGallery albums={homeAlbums} filters={homeFilters} title="Rigs, crews and crossings" />
       </section>
       <section className="split tinted">
         <img
@@ -706,100 +724,15 @@ function Home() {
         />
         <div>
           <small>About Pheronix</small>
-          <h2>Experience. Expertise. Execution.</h2>
+          <h2>Our field team</h2>
           <About />
           <Button href="/about">Learn More</Button>
         </div>
       </section>
-      <section className="logo-watermark">
-        <h2>Project references</h2>
-        <p>
-          Our HDD work includes road and railway crossings, gas and water
-          pipeline installations, and underground ducts for utility routes.
-        </p>
-        <p>
-          Tell us what you need to cross and what you plan to install.
-          We can point you to relevant work and discuss how the crossing
-          was planned and carried out.
-        </p>
-        <Button href="/projects">Explore Project References</Button>
-      </section>
       <Equipment />
-      <section className="tinted logo-watermark">
-        <h2>Why choose Pheronix</h2>
-        <ul className="strengths">
-          {[
-            [Route, "Technical planning", "We plan the bore path around existing utilities, ground conditions and site access."],
-            [Users, "Experienced field teams", "Our crews bring drilling experience dating back to 2012 to road and railway crossings."],
-            [HardHat, "Site safety", "We review equipment positions and access routes with the crew before drilling begins."],
-            [Radio, "Field coordination", "Our operators and tracking team follow the drill head together as the bore advances."],
-          ].map(([Icon, title, description]) => (
-            <li key={title}>
-              <Icon aria-hidden="true" size={26} />
-              <div>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
       <HomeFaq />
-      <HomeQuoteGuide />
       <CTA />
     </>
-  );
-}
-const hddStages = [
-  {
-    title: "Review the crossing",
-    description: "Confirm what needs to be installed and where it needs to go. Review drawings and utility records, verify existing utility locations, and assess ground conditions and access on both sides of the crossing.",
-  },
-  {
-    title: "Plan the bore and site setup",
-    description: "Agree the entry and exit points, alignment, depth, and clearances. Check the route against the pipe's bend limits and allow space for the rig and pipe laydown. Confirm permits, site controls, and the plan for managing drilling fluid before work begins.",
-  },
-  {
-    title: "Drill and track the pilot bore",
-    description: "Set up the rig at the entry point and steer the drill head along the planned route. Track its position and depth during drilling to check the bore against the agreed alignment.",
-  },
-  {
-    title: "Enlarge the bore",
-    description: "Pass a reamer through the pilot bore to open it to the size required for the pipe or duct. Monitor drilling fluid returns as the bore is enlarged.",
-  },
-  {
-    title: "Pull in the pipe or duct",
-    description: "Prepare the pipe or duct on the exit side, connect it to the pullback assembly, and draw it through the bore. Monitor the pulling load against the allowable limit for the product.",
-  },
-  {
-    title: "Check and hand over",
-    description: "Verify the installed route, complete the inspections and tests specified for the job, and record the as-built alignment. Clear the work area and reinstate disturbed surfaces as agreed.",
-  },
-];
-
-function HddWorkflow() {
-  return (
-    <div className="hdd-workflow" aria-labelledby="hdd-workflow-title">
-      <div className="workflow-intro">
-        <h2 id="hdd-workflow-title">How an HDD crossing is planned and executed</h2>
-        <img src={fleet + "pilot-drill-head.webp"} loading="lazy"
-          alt="Pilot drill head and rod at the entry point of a crossing" />
-      </div>
-      <ol className="hdd-workflow-steps">
-        {hddStages.map(({ title, description }, index) => (
-          <li key={title}>
-            <details name="crossing-workflow" open={index === 0}>
-              <summary>
-                <span className="stage-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                {title}
-                <span className="stage-indicator" aria-hidden="true" />
-              </summary>
-              <p>{description}</p>
-            </details>
-          </li>
-        ))}
-      </ol>
-    </div>
   );
 }
 
@@ -837,17 +770,7 @@ function Page() {
     };
   }, []);
   if (path === "/") return <Home />;
-  if (path === "/services") {
-    return (
-      <section className="page services-overview">
-        <div className="services-intro">
-          <div><a href="/">Home</a> / Services</div>
-          <h1>HDD Services</h1>
-        </div>
-        <HddServiceCard illustrated />
-      </section>
-    );
-  }
+  if (path === "/services" || path === hddPath) return <HddService overview={path === "/services"} />;
 
   return (
     <>
@@ -857,34 +780,6 @@ function Page() {
       >
         <a href="/">Home</a> / {routes[path] || "Page unavailable"}
         <h1>{routes[path] || "Page unavailable"}</h1>
-        {path === hddPath && (
-          <>
-            <div className="split">
-              <div>
-                <p>{hddDescription}</p>
-                <h2>What we need to assess a crossing</h2>
-                <p>
-                  Share the site location, crossing type, approximate length, and pipe or duct details. Route drawings and known constraints help us assess feasibility and plan the work.
-                </p>
-                <Button
-                  href="/quote"
-                >
-                  Get a Quote
-                </Button>
-              </div>
-              <figure className="service-photo">
-                  <img src={fleet + "f2-locator.jpg"} width="1599" height="899" alt="Crew member checking an F2 locator by the roadside" />
-                  <figcaption>The crew uses a surface locator to track the drill head during the pilot bore.</figcaption>
-                </figure>
-            </div>
-            <HddWorkflow />
-            <p>
-              <a href="/projects">Request project references</a>
-              {" "}· <a href="/equipment">Explore drilling equipment</a>
-            </p>
-          </>
-        )}
-
         {path === "/projects" && <Projects />}
         {path === "/about" && (
           <>
@@ -991,6 +886,11 @@ function CompactFooter() {
 }
 
 function App() {
+  useEffect(() => {
+    // The browser may look for the fragment before React has mounted the target.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, []);
+
   return (
     <>
       <a className="skip" href="#main">

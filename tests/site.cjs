@@ -18,6 +18,8 @@ const server = createServer((req, res) => {
       ".css": "text/css",
       ".html": "text/html",
       ".webp": "image/webp",
+      ".svg": "image/svg+xml",
+      ".jpg": "image/jpeg",
     }[path.extname(file)] || "application/octet-stream",
   );
   res.end(fs.readFileSync(file));
@@ -63,7 +65,7 @@ const server = createServer((req, res) => {
             .map((e) => e.getAttribute("href"))
             .filter((x) => x.startsWith("/")),
         )) {
-        assert(routes.includes(href.split("?")[0]), href);
+        assert(routes.includes(new URL(href, base).pathname), href);
       }
       assert(await page.locator('meta[property="og:title"]').count());
     }
@@ -77,10 +79,15 @@ const server = createServer((req, res) => {
     const diagram = page.getByRole("region", { name: "How an HDD crossing is planned and executed" });
     const control = name => diagram.getByRole("button", { name, exact: true });
     await control("Pause").click();
+    const stagePhotos = new Set();
     for (let stage = 1; stage <= 6; stage++) {
       await control("Stage " + stage).click();
       await diagram.getByText("Stage " + stage + " of 6").waitFor();
+      const photo = diagram.locator("figure img");
+      await photo.evaluate(img => img.decode());
+      stagePhotos.add(await photo.getAttribute("src"));
     }
+    assert.equal(stagePhotos.size, 6);
     await diagram.getByText("Handed over").waitFor();
     await page.keyboard.press("ArrowRight");
     assert.equal(await control("Stage 1").getAttribute("aria-pressed"), "true");
@@ -91,6 +98,22 @@ const server = createServer((req, res) => {
     await diagram.getByText("Check and hand over").waitFor();
     await control("Play").click();
     await control("Pause").waitFor();
+    const albums = page.locator("#gallery .site-photos button");
+    const viewer = page.locator("#gallery dialog");
+    const sources = new Set();
+    assert.equal(await albums.count(), 9);
+    for (const album of await albums.all()) {
+      const count = parseInt(await album.locator(".photo-count").innerText(), 10);
+      await album.click();
+      for (let i = 0; i < count; i++) {
+        await viewer.locator("img").evaluate(img => img.decode());
+        sources.add(await viewer.locator("img").getAttribute("src"));
+        await viewer.getByRole("button", { name: "Next photo" }).click();
+      }
+      await viewer.getByRole("button", { name: "Close photo" }).click();
+    }
+    assert.equal(sources.size, 54);
+    assert.equal([...sources].filter(src => src.startsWith("/images/field/")).length, 27);
     await page.getByRole("button", { name: "Navigation menu" }).click();
     await page.locator("#navigation").getByRole("link", { name: "Services", exact: true }).click();
     await page.getByRole("link", { name: "Explore HDD services" }).click();
@@ -116,6 +139,11 @@ const server = createServer((req, res) => {
     assert(await page.locator("dialog").isVisible());
     await page.keyboard.press("Escape");
     assert(!(await page.locator("dialog").isVisible()));
+    await page.getByText("Air hammer drilling in rock").click();
+    const hammer = page.locator("#air-hammer");
+    await hammer.waitFor();
+    await page.waitForFunction(() => document.querySelector("#air-hammer").getBoundingClientRect().top < innerHeight / 2, null, { timeout: 4000 });
+    assert(await hammer.locator("svg[role=img]").isVisible());
     await page.goto(base + "/contact");
     const office = page.locator("main address");
     await office.getByText("432-Complex, Akole 422601, Maharashtra, India").waitFor();
@@ -145,7 +173,7 @@ const server = createServer((req, res) => {
     );
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: nine routes at eight widths, links, metadata, mobile navigation, HDD-only services and quote fields, image viewer, validation and failed send.",
+      "PASS: nine routes at eight widths, links, metadata, mobile navigation, six drilling stages, air hammer deep link, 54 gallery photos, quote fields, image viewer, validation and failed send.",
     );
   } finally {
     await browser.close();
