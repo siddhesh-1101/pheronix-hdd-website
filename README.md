@@ -1,10 +1,10 @@
 # Pheronix Infrastructure
 
-Frontend-only corporate website built with React, Vite and npm. The quote form and contact form share the official EmailJS browser SDK.
+Corporate website built with React, Vite and npm. The contact and quote forms save enquiries through a Vercel function and Google Apps Script. See [Inquiry CRM deployment](apps-script/README.md) for production setup.
 
 ## Local development
 
-Use Node.js 24 and run `npm ci`. Copy `.env.example` to `.env.local` and enter the EmailJS service ID, template ID and browser public key. Run `npm run dev` for development. Run `npm run build` followed by `npm run preview` to inspect production output.
+Use Node.js 24 and run `npm ci`. Copy `.env.example` to `.env.local` and enter the EmailJS service ID, template ID and browser public key. Run `npm run dev` for frontend development. The Vercel function requires the environment configuration in the CRM deployment guide. Run `npm run build` followed by `npm run preview` to inspect production output.
 
 ## Vercel
 
@@ -20,13 +20,13 @@ These three browser identifiers are public. Keep private keys, SMTP credentials 
 
 ## Email delivery
 
-In the EmailJS dashboard confirm the connected email service, set the template's **To Email** to **pheronixinfra@gmail.com**, set Reply-To to `{{email}}`, and use the supplied subject `New {{enquiry_type}} | Pheronix Infrastructure`. Contact submissions therefore have the subject `New Contact Enquiry | Pheronix Infrastructure`. Confirm allowed production and approved preview origins in the account's security settings. CAPTCHA integration requires matching template and frontend configuration. This version uses a honeypot, duplicate guard, cooldown and SDK headless blocking and rate limits. Client-side checks alone cannot protect the provider endpoint.
+In the EmailJS dashboard confirm the connected email service, set the template's **To Email** to **pheronixinfra@gmail.com**, set Reply-To to `{{email}}`, and use the supplied subject `New {{enquiry_type}} | Pheronix Infrastructure`. Contact submissions therefore have the subject `New Contact Enquiry | Pheronix Infrastructure`. Confirm allowed production and approved preview origins in the account's security settings. CAPTCHA integration requires matching template and frontend configuration. Email is a secondary notification after Google Sheets confirms the save. The EmailJS browser SDK retains its headless and throttle settings. If the EmailJS template uses a Reply-To field, allow it to be empty for enquiries without an email address.
 
-Submit a clearly labeled test quote and contact enquiry through the deployed site in an ordinary browser. Compare the displayed reference, email subject, received fields and reply address in the official inbox. A successful SDK response records provider acceptance. Inbox receipt requires a separate check.
+Submit a clearly labeled test quote and contact enquiry through the deployed site in an ordinary browser. Compare the displayed reference, email subject, received fields and reply address in the official inbox. A successful form submission confirms a private Sheets row. Inbox delivery is separate.
 
 ## Quality checks
 
-Run `npm run build` first. With Playwright and Chromium available in your QA environment, run `node tests/site.cjs` and `node tests/enquiries.cjs`. The scripts accept an optional `PLAYWRIGHT_MODULE` path and `CHROME_EXECUTABLE` path. The site test serves the production output locally. The enquiry suite substitutes an EmailJS provider in its development server and exercises all six submission types without sending mail. This JavaScript project has no configured lint or type-check command.
+Run `npm run build` first. With Playwright and Chromium available in your QA environment, run `node tests/site.cjs` and `node tests/enquiries.cjs`. The scripts accept an optional `PLAYWRIGHT_MODULE` path and `CHROME_EXECUTABLE` path. The site test serves the production output locally. The enquiry suite mocks the CRM and EmailJS requests and tests phone, tablet and desktop browser profiles without sending mail. Run `node --test tests/inquiry-server.test.js` for the proxy and Apps Script tests. This JavaScript project has no configured lint or type-check command.
 
 ## Content awaiting company approval
 

@@ -811,9 +811,9 @@ function Page() {
             </p>
             <h2>How your enquiry reaches us</h2>
             <p>
-              Your browser sends the form details, submission time and enquiry
-              reference through EmailJS, a third-party email delivery provider,
-              to our business inbox.
+              We save your enquiry in a private Google Sheet and use EmailJS to
+              notify our business inbox. If you continue to WhatsApp, your
+              enquiry details are used to prefill a message for you to send to us.
             </p>
             <h2>Questions about your information</h2>
             <p>

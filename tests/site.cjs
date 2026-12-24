@@ -175,10 +175,13 @@ const server = createServer((req, res) => {
         .evaluate((el) => el.checkValidity())),
     );
     await page.locator("[name=email]").fill("qa@example.invalid");
-    await page.locator("[name=phone]").fill("1234567890");
+    await page.locator("[name=phone]").fill("+91 98765 43210");
+    await page.locator("[name=company_name]").fill("QA company");
+    await page.locator("[name=location]").fill("QA project site");
+    await page.locator("[name=service]").selectOption("Horizontal Directional Drilling");
     await page.locator("textarea").fill("Browser validation test");
-    await page.locator("[type=checkbox]").check();
-    await page.route("https://api.emailjs.com/**", route => route.abort());
+    await page.locator("[name=consent]").check();
+    await page.route("**/api/inquiries", route => route.abort());
     await page.getByText("Send enquiry", { exact: true }).click();
     await page.getByRole("alert").waitFor();
     assert.equal(
