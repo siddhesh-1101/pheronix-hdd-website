@@ -754,38 +754,6 @@ function Home() {
 }
 
 function Page() {
-  const aboutPage = useRef(null);
-
-  useEffect(() => {
-    const section = aboutPage.current;
-    if (!section) return;
-
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    function paint() {
-      frame = 0;
-      const distance = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0;
-      const shade = motion.matches ? 255 : Math.round(255 * (1 - progress));
-      section.style.setProperty("--about-background", `rgb(${shade} ${shade} ${shade})`);
-      // Black and white both meet 4.5:1 contrast near this transition.
-      section.style.setProperty("--about-foreground", shade >= 118 ? "#000" : "#fff");
-    }
-    function schedulePaint() {
-      if (!frame) frame = window.requestAnimationFrame(paint);
-    }
-
-    paint();
-    window.addEventListener("scroll", schedulePaint, { passive: true });
-    window.addEventListener("resize", schedulePaint);
-    motion.addEventListener("change", schedulePaint);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedulePaint);
-      window.removeEventListener("resize", schedulePaint);
-      motion.removeEventListener("change", schedulePaint);
-    };
-  }, []);
   if (path === "/") return <Home />;
   if (path === "/services" || path === hddPath) return <HddService overview={path === "/services"} />;
 
@@ -793,7 +761,6 @@ function Page() {
     <>
       <section
         className={path === "/about" ? "page about-page" : path === "/equipment" ? "page equipment-page" : "page"}
-        ref={path === "/about" ? aboutPage : undefined}
       >
         <a href="/">Home</a> / {routes[path] || "Page unavailable"}
         <h1>{routes[path] || "Page unavailable"}</h1>

@@ -162,9 +162,9 @@ export default function HddService({ overview }) {
         </div>
         <figure>
           <img className="service-card-image" fetchPriority="high"
-            src={overview ? "/images/field/water-tanker.webp" : "/images/field/gd450-ls.webp"}
-            alt={overview ? "HDD rig with a water tanker at a roadside crossing" : "GD450-LS with a lifting boom and rows of drill rods"} />
-          <figcaption>{overview ? "Roadside drilling" : "GD450-LS   /   45-ton HDD rig"}</figcaption>
+            src={overview ? "/images/fleet/roadside-team.jpg" : "/images/field/gd450-ls.webp"}
+            alt={overview ? "Drilling crew in high-visibility vests beside a rig on the road shoulder" : "GD450-LS with a lifting boom and rows of drill rods"} />
+          <figcaption>{overview ? "Field crew at a roadside crossing" : "GD450-LS   /   45-ton HDD rig"}</figcaption>
         </figure>
       </section>
       {overview ? <Applications /> : <HddWorkflow />}

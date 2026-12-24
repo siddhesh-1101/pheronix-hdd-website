@@ -894,8 +894,30 @@ a[href^="mailto"] {
 }
 
 .about-page {
-  background: var(--about-background, #fff);
-  color: var(--about-foreground, #000);
+  position: relative;
+  isolation: isolate;
+  color: #201730;
+  background:
+    radial-gradient(ellipse at 89% 17%, #eaddfa 0%, transparent 50%),
+    linear-gradient(155deg, #faf7ff 0%, #fbf9f5 70%);
+}
+.about-page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: clamp(2rem, 6vw, 6rem);
+  right: max(5vw, calc((100vw - 1280px) / 2));
+  width: clamp(14rem, 35vw, 32rem);
+  aspect-ratio: 1;
+  background: url("/images/branding/pheronix-mark.svg") center / contain no-repeat;
+  opacity: .09;
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .about-page::before {
+    width: min(58vw, 16rem);
+    opacity: .055;
+  }
 }
 .about-page a:not(.button) {
   color: inherit;
@@ -1471,7 +1493,7 @@ details[open] .stage-indicator::before { content: "−"; }
   object-fit: cover;
   object-position: 58% center;
 }
-.service-lead img[src$="water-tanker.webp"] { object-position: 34% center; }
+.service-lead img[src$="roadside-team.jpg"] { object-position: 55% 52%; }
 :is(.service-lead, .crossing-media, .hdd-workflow) figcaption {
   position: absolute;
   inset: auto 0 0;
