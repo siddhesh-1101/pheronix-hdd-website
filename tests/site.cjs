@@ -77,10 +77,9 @@ const server = createServer((req, res) => {
     await page.getByText("Roadside drilling in Ozar", { exact: true }).waitFor();
     const clients = page.locator(".client-strip li");
     assert.equal(await clients.count(), 9);
-    for (const name of ["MAS Constructions", "HPCL", "GAIL (India) Limited"]) {
+    for (const name of ["MAS Constructions", "HPCL", "GAIL (India) Limited", "Ruchi Gas"]) {
       await clients.getByRole("img", { name, exact: true }).evaluate(img => img.decode());
     }
-    await clients.getByText("Ruchi Gas", { exact: true }).waitFor();
     const diagram = page.getByRole("region", { name: "How an HDD crossing is planned and executed" });
     const control = name => diagram.getByRole("button", { name, exact: true });
     await control("Pause").click();

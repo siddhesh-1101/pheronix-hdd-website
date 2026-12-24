@@ -268,7 +268,7 @@ const projectClients = [
   ["mas-constructions", "MAS Constructions", 456, 185],
   ["hpcl", "HPCL", 337, 336],
   ["gail", "GAIL (India) Limited", 396, 274],
-  [null, "Ruchi Gas"],
+  ["ruchi-gas", "Ruchi Gas", 354, 400],
 ];
 
 const siteAlbums = {
@@ -470,11 +470,7 @@ function ClientList({ className }) {
     <ul className={className}>
       {projectClients.map(([file, name, width, height]) => (
         <li key={name}>
-          {file ? (
-            <img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height} />
-          ) : (
-            <span className="client-name">{name}</span>
-          )}
+          <img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height} />
         </li>
       ))}
     </ul>
