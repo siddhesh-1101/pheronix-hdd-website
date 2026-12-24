@@ -602,13 +602,11 @@ a[href^="mailto"] {
 }
 .bore-progress {
   stroke-dasharray: 100;
-  animation: drill-bore 6s linear both;
+  animation: draw-bore 6s linear both;
 }
-.pullback { animation-name: draw-pipe; }
 .hdd-panel[data-running="false"] .bore-progress { animation-play-state: paused; }
 .hdd-panel[data-complete="true"] .bore-progress { animation: none; }
-@keyframes drill-bore { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@keyframes draw-pipe { from { stroke-dashoffset: -100; } to { stroke-dashoffset: 0; } }
+@keyframes draw-bore { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .hdd-caption { padding: 1rem clamp(.75rem, 2vw, 1.4rem); }
 .hdd-caption small { font-weight: 500; }
 .hdd-caption h3 { font-size: 1.25rem; margin: .2rem 0; }

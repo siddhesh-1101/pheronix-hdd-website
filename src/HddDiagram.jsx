@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 
 const route = "M120 108 C245 292 555 292 690 108";
+const returnRoute = "M690 108 C555 292 245 292 120 108";
 const diagrams = [
   "Rig beside the road with three existing utilities below the surface",
   "Planned bore from entry to exit below existing utilities",
   "Pilot bore advancing from the rig toward the exit",
-  "Reamer widening the pilot bore toward the rig",
+  "Backreamer widening the pilot bore from the exit toward the entry rig",
   "Pipe being pulled from the exit toward the rig",
   "Completed pipe beneath the utilities, checked and handed over",
 ];
@@ -53,7 +54,7 @@ function Crossing({ stage }) {
       <text x="400" y="190" textAnchor="middle">Existing utilities</text>
       {stage >= 3 && stage <= 5 && (
         <g>
-          <text x="405" y="289" textAnchor="middle">{["Pilot bore", "Reaming", "Pullback"][stage - 3]}</text>
+          <text x="405" y="289" textAnchor="middle">{["Pilot bore", "Backreaming", "Pullback"][stage - 3]}</text>
           <path transform={stage === 3 ? "translate(487 282)" : "translate(323 282) scale(-1 1)"}
             d="M0 0H68M58 -7L68 0L58 7" stroke="#172533" strokeWidth="3" fill="none" />
         </g>
@@ -66,14 +67,14 @@ function Crossing({ stage }) {
             {stage === 4 && (
               <>
                 <path d={route} strokeWidth="5" />
-                <path className="bore-progress pullback" d={route} pathLength="100" strokeWidth="26" />
+                <path className="bore-progress" d={returnRoute} pathLength="100" strokeWidth="26" />
               </>
             )}
             {stage >= 5 && (
               <>
                 <path d={route} strokeWidth="26" opacity=".35" />
-                <path className={stage === 5 ? "bore-progress pullback" : undefined}
-                  d={route} pathLength="100" stroke="#e5a338" strokeWidth="7" />
+                <path className={stage === 5 ? "bore-progress" : undefined}
+                  d={returnRoute} pathLength="100" stroke="#e5a338" strokeWidth="7" />
               </>
             )}
           </g>

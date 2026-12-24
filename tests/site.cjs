@@ -92,6 +92,16 @@ const server = createServer((req, res) => {
       stagePhotos.add(await photo.getAttribute("src"));
     }
     assert.equal(stagePhotos.size, 6);
+    for (const [stage, towardEntry] of [[3, false], [4, true], [5, true]]) {
+      await control("Stage " + stage).click();
+      const direction = await diagram.locator(".hdd-cutaway .bore-progress").evaluate(path => {
+        const start = path.getPointAtLength(0);
+        const end = path.getPointAtLength(path.getTotalLength());
+        return start.x > end.x;
+      });
+      assert.equal(direction, towardEntry, "Wrong diagram direction at stage " + stage);
+    }
+    await control("Stage 6").click();
     await diagram.getByText("Handed over").waitFor();
     await page.keyboard.press("ArrowRight");
     assert.equal(await control("Stage 1").getAttribute("aria-pressed"), "true");

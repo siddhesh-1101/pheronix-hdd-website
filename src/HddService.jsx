@@ -26,7 +26,7 @@ export const hddStages = [
   },
   {
     title: "Enlarge the bore",
-    description: "A reamer widens the pilot hole in one or more passes. The crew monitors fluid returns as the cutters remove material.",
+    description: "In the backreaming pass shown here, the rig pulls the reamer from the exit toward the entry to widen the pilot hole. The crew monitors drilling fluid returns.",
     photo: "reamer-inspection",
     caption: "Checking the roller cutters on a rock reamer",
     position: "center 60%",
