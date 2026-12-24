@@ -259,7 +259,27 @@ dialog button {
   box-shadow: 0 0 0 2px #5919d2;
 }
 .strengths {
-  padding-left: 1.25rem;
+  padding: 0;
+  list-style: none;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+}
+.strengths li {
+  display: flex;
+  gap: 1rem;
+  border-top: 1px solid #18253430;
+  padding-top: 1.4rem;
+}
+.strengths svg {
+  color: #5922cc;
+  flex-shrink: 0;
+}
+.strengths h3 {
+  margin: 0 0 .5rem;
+  font-size: 1.25rem;
+}
+.strengths p {
+  margin: 0;
+  color: #435064;
 }
 .applications {
   background: #f3edf9;

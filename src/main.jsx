@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, HardHat, Menu, Radio, Route, Users, X } from "lucide-react";
 import Enquiry from "./Enquiry";
 import { companyName, businessEmail as recipient, officeAddress, officeDirections, phones, hddName, hddPath } from "./company";
 import HddDiagram from "./HddDiagram";
@@ -564,12 +564,18 @@ function Home() {
         <h2>Why choose Pheronix</h2>
         <ul className="strengths">
           {[
-            "Technical planning",
-            "Experienced field teams",
-            "Safety-focused operations",
-            "Field coordination",
-          ].map((v) => (
-            <li key={v}>{v}</li>
+            [Route, "Technical planning", "We plan the bore path around existing utilities, ground conditions and site access."],
+            [Users, "Experienced field teams", "Our crews bring drilling experience dating back to 2012 to road and railway crossings."],
+            [HardHat, "Site safety", "We review equipment positions and access routes with the crew before drilling begins."],
+            [Radio, "Field coordination", "Our operators and tracking team follow the drill head together as the bore advances."],
+          ].map(([Icon, title, description]) => (
+            <li key={title}>
+              <Icon aria-hidden="true" size={26} />
+              <div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+            </li>
           ))}
         </ul>
       </section>

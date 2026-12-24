@@ -1,5 +1,5 @@
 export const companyName = "Pheronix Infrastructure Pvt. Ltd.";
-export const businessEmail = "pheronixinfrastructure@gmail.com";
+export const businessEmail = "pheronixinfra@gmail.com";
 export const office = {
   street: "432-Complex",
   locality: "Akole",

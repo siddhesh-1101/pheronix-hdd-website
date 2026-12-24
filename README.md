@@ -20,7 +20,7 @@ These three browser identifiers are public. Keep private keys, SMTP credentials 
 
 ## Email delivery
 
-In the EmailJS dashboard confirm the connected email service, set the template's **To Email** to **pheronixinfrastructure@gmail.com**, set Reply-To to `{{email}}`, and use the supplied subject `New {{enquiry_type}} | Pheronix Infrastructure`. Contact submissions therefore have the subject `New Contact Enquiry | Pheronix Infrastructure`. Confirm allowed production and approved preview origins in the account's security settings. CAPTCHA integration requires matching template and frontend configuration. This version uses a honeypot, duplicate guard, cooldown and SDK headless blocking and rate limits. Client-side checks alone cannot protect the provider endpoint.
+In the EmailJS dashboard confirm the connected email service, set the template's **To Email** to **pheronixinfra@gmail.com**, set Reply-To to `{{email}}`, and use the supplied subject `New {{enquiry_type}} | Pheronix Infrastructure`. Contact submissions therefore have the subject `New Contact Enquiry | Pheronix Infrastructure`. Confirm allowed production and approved preview origins in the account's security settings. CAPTCHA integration requires matching template and frontend configuration. This version uses a honeypot, duplicate guard, cooldown and SDK headless blocking and rate limits. Client-side checks alone cannot protect the provider endpoint.
 
 Submit a clearly labeled test quote and contact enquiry through the deployed site in an ordinary browser. Compare the displayed reference, email subject, received fields and reply address in the official inbox. A successful SDK response records provider acceptance. Inbox receipt requires a separate check.
 
