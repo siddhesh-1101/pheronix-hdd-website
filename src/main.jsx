@@ -486,7 +486,8 @@ function ClientList({ className }) {
     <ul className={className}>
       {projectClients.map(([file, name, width, height]) => (
         <li key={name}>
-          <img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height} />
+          <img src={"/images/clients/" + file + ".webp"} alt={name} width={width} height={height}
+            loading="lazy" decoding="async" />
         </li>
       ))}
     </ul>

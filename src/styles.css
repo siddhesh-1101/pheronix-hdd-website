@@ -631,11 +631,24 @@ a[href^="mailto"] {
 }
 .hdd-controls .hdd-next { background: #e5a338; border-color: #e5a338; }
 .hdd-panel button:hover { filter: brightness(.94); }
+.hdd-checks { margin-top: 1.35rem; }
+.hdd-checks > h3 { margin: 0 0 .75rem; font-size: 1.15rem; }
+.hdd-checks > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.hdd-checks article {
+  min-width: 0;
+  padding: .9rem 1rem;
+  border: 1px solid #ffffff25;
+  border-radius: .6rem;
+  background: #ffffff08;
+}
+.hdd-checks h4 { margin: 0; font-size: .95rem; color: #ffd174; }
+.hdd-checks p { margin: .35rem 0 0; color: #e5ebf1; font-size: .88rem; line-height: 1.5; }
 @media (max-width: 600px) {
   .hdd-steps { grid-template-columns: repeat(3, 1fr); }
   .hdd-panel button { min-height: 44px; font-size: .8rem; padding-inline: .5rem; }
   .hdd-cutaway text { font-size: 25px; }
   .hdd-controls { gap: .35rem; }
+  .hdd-checks > div { grid-template-columns: 1fr; }
 }
 
 .hero-photo {

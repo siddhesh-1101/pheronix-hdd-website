@@ -165,6 +165,23 @@ export default function HddDiagram({ stages }) {
           </div>
         </div>
       </div>
+      <div className="hdd-checks" aria-labelledby="hdd-checks-title">
+        <h3 id="hdd-checks-title">Planning checks for each crossing</h3>
+        <div>
+          <article>
+            <h4>Utility records</h4>
+            <p>Review available utility records and confirm buried services before drilling.</p>
+          </article>
+          <article>
+            <h4>Entry, exit and clearances</h4>
+            <p>Set the crossing points and check clearances and pipe bend limits.</p>
+          </article>
+          <article>
+            <h4>Access and drilling fluid</h4>
+            <p>Assess access on both sides and plan how drilling fluid will be managed.</p>
+          </article>
+        </div>
+      </div>
     </section>
   );
 }
