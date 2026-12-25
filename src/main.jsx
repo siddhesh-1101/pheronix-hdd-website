@@ -396,8 +396,8 @@ function SiteGallery({ albums = fieldAlbums, filters, title = "Our work on site"
   const [file, caption] = photos[index];
   const tiles = filters
     ? filters[category].map(name => {
-        const [cover, , position] = albums[name][0];
-        return [cover, name, position, name];
+        const [cover, coverDescription, position] = albums[name][0];
+        return [cover, name, position, name, coverDescription];
       })
     : albums[category];
 
@@ -414,15 +414,19 @@ function SiteGallery({ albums = fieldAlbums, filters, title = "Our work on site"
         ))}
       </div>
       <div className="site-photos">
-        {tiles.map(([name, description, position, collection], i) => (
-          <button key={name} aria-haspopup="dialog" onClick={() => {
+        {tiles.map(([name, description, position, collection, coverDescription], i) => (
+          <button key={name} aria-haspopup="dialog"
+            aria-label={collection
+              ? `Open photo album: ${collection}, ${albums[collection].length} photos. Cover: ${coverDescription ?? description}`
+              : undefined}
+            onClick={() => {
             setViewerAlbum(collection ?? category);
             setIndex(collection ? 0 : i);
             viewer.current.showModal();
           }}>
-            <img src={photoSrc(name)} alt="" loading="lazy" style={{ objectPosition: position }} />
+            <img src={photoSrc(name)} alt={coverDescription ?? description} loading="lazy" decoding="async" style={{ objectPosition: position }} />
             {collection && <strong className="photo-count">{albums[collection].length} photos</strong>}
-            <span>{description}</span>
+            <span aria-hidden="true">{description}</span>
           </button>
         ))}
       </div>
@@ -431,7 +435,7 @@ function SiteGallery({ albums = fieldAlbums, filters, title = "Our work on site"
         if (event.key === "ArrowRight") step(1);
       }}>
         <button className="close-photo" aria-label="Close photo" onClick={() => viewer.current.close()}><X /></button>
-        <img {...swipe} key={file} src={photoSrc(file)} alt={caption} loading="lazy" />
+        <img {...swipe} key={file} src={photoSrc(file)} alt={caption} loading="lazy" decoding="async" />
         <div className="photo-controls">
           <button aria-label="Previous photo" onClick={() => step(-1)}><ArrowLeft /></button>
           <span aria-live="polite">{index + 1} / {photos.length} · {caption}</span>

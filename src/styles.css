@@ -416,6 +416,17 @@ textarea {
 .consent {
   font-weight: 400;
 }
+.privacy-note {
+  margin: -.25rem 0 0;
+  color: #536170;
+  font-size: .9rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.privacy-note a {
+  color: #5520d5;
+  text-underline-offset: .15em;
+}
 .consent input {
   display: inline;
   width: auto;

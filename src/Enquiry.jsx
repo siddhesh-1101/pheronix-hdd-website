@@ -152,6 +152,10 @@ export default function Enquiry({ quote }) {
         <label className="consent wide">
           <input name="open_whatsapp" type="checkbox" defaultChecked /> Open WhatsApp with my enquiry details after saving.
         </label>
+        <p className="privacy-note wide">
+          We use your details to review and respond to this enquiry. Your submission is stored in our private CRM.
+          WhatsApp opens a draft only when you choose that option. <a href="/privacy">How we handle your information</a>.
+        </p>
         <button className="button" disabled={status === "sending"}>
           {status === "sending" ? <><span className="spinner" /> Saving enquiry…</> : "Send enquiry"}
         </button>
